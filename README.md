@@ -3,7 +3,7 @@
 > **Bruce Weir – Summer Institute in Statistical Genetics**  
 > Dr. Moeen Riaz · *Slides modified from Dr. Loic Yengo previous SISG course*
 
-Live site → **[moeenriaz2.github.io/SISG26](https://moeenriaz2.github.io/SISG26-downstream)**
+Live site → **[moeenriaz2.github.io/SISG26-downstream](https://moeenriaz2.github.io/SISG26-downstream)**
 
 ---
 
@@ -38,7 +38,7 @@ This module covers the full post-GWAS analysis pipeline across three parts:
 2. Go to **Settings → Pages**
 3. Under **Source**, select branch `main`, folder `/ (root)`
 4. Click **Save**
-5. Your site will be live at `https://moeenriaz2.github.io/SISG26` within ~60 seconds
+5. Your site will be live at `https://moeenriaz2.github.io/SISG26-downstream` within ~60 seconds
 
 All internal links between HTML files work automatically on GitHub Pages.
 
