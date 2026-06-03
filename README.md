@@ -3,7 +3,7 @@
 > **Bruce Weir – Summer Institute in Statistical Genetics**  
 > Dr. Moeen Riaz · *Slides modified from Dr. Loic Yengo previous SISG course*
 
-Live site → **[moeenriaz2.github.io/SISG26](https://moeenriaz2.github.io/SISG26)**
+Live site → **[moeenriaz2.github.io/SISG26](https://moeenriaz2.github.io/SISG26-downstream)**
 
 ---
 
