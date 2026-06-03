@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>COJO Theory: Formula Deep-Dive | SISG26</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_HTML"></script>
+  <script>
+    MathJax.Hub.Config({
+      tex2jax: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['$$','$$'],['\\[','\\]']] },
+      TeX: { equationNumbers: { autoNumber: "AMS" } }
+    });
+  </script>
+  <style>
+    body { font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:15px; line-height:1.65; color:#333; background:#fff; }
+    h1  { font-size:2rem; font-weight:700; margin-top:1.5rem; }
+    h2  { font-size:1.55rem; font-weight:700; border-bottom:2px solid #0D9488;
+          padding-bottom:0.3rem; margin-top:2.2rem; color:#0D2137; }
+    h3  { font-size:1.2rem; font-weight:700; margin-top:1.6rem; color:#0D9488; }
+    h4  { font-size:1rem;  font-weight:700; margin-top:1.2rem;  color:#475569; }
+
+    /* navbar */
+    .navbar { background-color:#0D2137 !important; }
+    .navbar-brand { color:#fff !important; font-weight:700; font-size:1.1rem; }
+    .navbar-nav .nav-link { color:#9ECAE1 !important; }
+    .navbar-nav .nav-link:hover { color:#0D9488 !important; }
+    .dropdown-menu { background-color:#1a3550; border:none; }
+    .dropdown-item { color:#9ECAE1 !important; }
+    .dropdown-item:hover { background-color:#0D9488 !important; color:#fff !important; }
+
+    /* workflowr panel */
+    .wf-panel { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;
+                padding:1rem 1.25rem; margin-bottom:1.5rem; font-size:0.85rem; color:#475569; }
+    .wf-badge { display:inline-block; border-radius:3px; padding:2px 7px;
+                font-size:0.78rem; font-weight:700; color:#fff; margin:0 2px; }
+
+    /* callout boxes */
+    .math-box { background:#EFF6FF; border:1.5px solid #3B82F6; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .math-box .math-title { font-weight:700; color:#1D4ED8; margin-bottom:0.5rem;
+                            font-size:0.9rem; text-transform:uppercase; letter-spacing:0.05em; }
+    .math-derivation { background:#F0FDF4; border:1.5px solid #0D9488; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .math-derivation .math-title { font-weight:700; color:#0A766C; margin-bottom:0.5rem;
+                                   font-size:0.9rem; text-transform:uppercase; letter-spacing:0.05em; }
+    .insight-box { background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .insight-box .insight-title { font-weight:700; color:#B45309; margin-bottom:0.5rem; font-size:0.9rem; }
+    .warn-box { background:#FEF2F2; border:1.5px solid #DC2626; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .warn-box .warn-title { font-weight:700; color:#DC2626; margin-bottom:0.5rem; font-size:0.9rem; }
+    .derive-step { background:#fff; border:1px solid #CBD5E1; border-radius:6px;
+                   padding:0.7rem 1rem; margin:0.5rem 0; }
+    .derive-step .step-label { font-weight:700; color:#0D9488; font-size:0.85rem;
+                               text-transform:uppercase; margin-bottom:0.3rem; }
+    .nav-pill-row { display:flex; gap:0.6rem; flex-wrap:wrap; margin:1rem 0; }
+    .nav-pill { background:#0D9488; color:#fff; border-radius:20px; padding:4px 14px;
+                font-size:0.82rem; font-weight:600; text-decoration:none; }
+    .nav-pill:hover { background:#0A766C; color:#fff; text-decoration:none; }
+    .nav-pill.alt { background:#7C3AED; }
+    .nav-pill.alt:hover { background:#5B21B6; }
+
+    /* TOC */
+    .toc-sidebar { position:sticky; top:70px; font-size:0.82rem;
+                   background:#f8fafc; border:1px solid #e2e8f0;
+                   border-radius:6px; padding:0.8rem 1rem; }
+    .toc-sidebar a { color:#475569; display:block; padding:2px 0;
+                     text-decoration:none; border-left:2px solid transparent;
+                     padding-left:6px; transition:all 0.15s; }
+    .toc-sidebar a:hover { color:#0D9488; border-left-color:#0D9488; }
+    .toc-sidebar .toc-h3 { padding-left:18px; color:#6B7280; font-size:0.8rem; }
+    .toc-sidebar strong { display:block; margin:6px 0 4px 0; color:#0D2137; font-size:0.8rem; }
+
+    /* tables */
+    table { border-collapse:collapse; width:100%; font-size:0.87rem; margin:0.8rem 0; }
+    th { background:#0D2137; color:#fff; padding:6px 10px; }
+    td { padding:5px 10px; border-bottom:1px solid #e2e8f0; }
+    tr:nth-child(even) td { background:#f8fafc; }
+
+    /* section header */
+    .section-header { background:linear-gradient(135deg,#0D2137 0%,#0D9488 100%);
+                      color:#fff; border-radius:8px; padding:0.9rem 1.4rem; margin:2rem 0 1.2rem 0; }
+    .section-header h2 { color:#fff; border:none; margin:0; padding:0; font-size:1.3rem; }
+    .section-header p  { margin:0.25rem 0 0 0; opacity:0.85; font-size:0.9rem; }
+
+    /* summary card */
+    .summary-card { border-radius:8px; padding:1rem 1.2rem; margin:0.6rem 0;
+                    border-left:4px solid #0D9488; background:#f8fafc; font-size:0.92rem; }
+    .summary-card.purple { border-left-color:#7C3AED; }
+    .summary-card.amber  { border-left-color:#F59E0B; }
+    .summary-card.red    { border-left-color:#DC2626; }
+
+    footer { margin-top:3rem; padding:1.2rem 0; border-top:2px solid #e2e8f0;
+             font-size:0.82rem; color:#6B7280; text-align:center; }
+    footer a { color:#0D9488; }
+    .nav-tabs .nav-link.active { color:#0D9488; border-bottom:2px solid #0D9488; }
+    @media (max-width:768px) { .toc-sidebar { display:none; } }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<nav class="navbar navbar-expand-md navbar-dark sticky-top">
+  <a class="navbar-brand" href="index.html">SISG26</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="nav">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">Sessions</a>
+        <div class="dropdown-menu">
+          <h6 class="dropdown-header text-light" style="font-size:0.75rem">SISG26 Practicals</h6>
+          <a class="dropdown-item" href="practical_METAL.html">Practical 1 — GWAS Meta-analysis (METAL)</a>
+          <a class="dropdown-item" href="practical_REMETA.html">Practical 2 — Gene-based ExWAS (REMETA)</a>
+          <div class="dropdown-divider"></div>
+          <h6 class="dropdown-header text-light" style="font-size:0.75rem">This Module — COJO</h6>
+          <a class="dropdown-item active" href="cojo_theory.html"><i class="fas fa-square-root-alt"></i> Theory: Formula Deep-Dive</a>
+          <a class="dropdown-item" href="cojo_practical.html"><i class="fas fa-terminal"></i> Practical: R Exercises</a>
+        </div>
+      </li>
+    </ul>
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" href="https://github.com/moeenriaz2/SISG26" target="_blank">
+          <i class="fab fa-github"></i> Source code
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="container-fluid" style="max-width:1200px; padding-top:1.5rem;">
+<div class="row">
+
+  <!-- TOC -->
+  <div class="col-md-2 d-none d-md-block">
+    <div class="toc-sidebar">
+      <strong><i class="fas fa-list-ul"></i> Contents</strong>
+      <a href="#overview">Overview</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#sec1">1 · OLS Review</a>
+      <a class="toc-h3" href="#ols-model">  The model</a>
+      <a class="toc-h3" href="#ols-estimator">  OLS estimator</a>
+      <a class="toc-h3" href="#ols-se">  Standard error</a>
+      <a href="#sec2">2 · Marginal ↔ Joint</a>
+      <a class="toc-h3" href="#sumstat-lemma">  Lemma</a>
+      <a class="toc-h3" href="#sumstat-proof">  Proof</a>
+      <a href="#sec3">3 · Conditional Statistic</a>
+      <a class="toc-h3" href="#cond-model">  Conditional model</a>
+      <a class="toc-h3" href="#fwl">  Frisch-Waugh</a>
+      <a class="toc-h3" href="#cojo-formula">  COJO formula</a>
+      <a class="toc-h3" href="#cond-se">  Conditional SE</a>
+      <a class="toc-h3" href="#cond-z">  Z-score &amp; p-value</a>
+      <a href="#sec4">4 · LD Reference</a>
+      <a class="toc-h3" href="#ld-error">  Estimation error</a>
+      <a class="toc-h3" href="#collinear">  Collinearity</a>
+      <a href="#sec5">5 · Power &amp; NCP</a>
+      <a href="#sec6">6 · Stepwise Algorithm</a>
+      <a href="#summary">Summary</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="col-md-10">
+
+    <h1 id="overview">COJO Theory: Formula Deep-Dive</h1>
+    <h4 class="text-muted">SISG26 — Conditional &amp; Joint Analysis | Dr. Moeen Riaz</h4>
+    <h4 class="text-muted"><em>Slides modified from Dr. Loic Yengo previous SISG course</em></h4>
+
+    <!-- WF badge -->
+    <div class="wf-panel">
+      <strong><i class="fas fa-check-circle" style="color:#0D9488"></i> Reproducibility</strong>
+      &nbsp;&nbsp;
+      <span class="wf-badge" style="background:#0D9488">6</span> passed &nbsp;
+      <span class="wf-badge" style="background:#6B7280">0</span> warnings
+      &nbsp;&nbsp;
+      <i class="fas fa-calendar-alt"></i> <strong>Last updated:</strong> 2026-05-28
+      &nbsp;&nbsp;
+      <i class="fab fa-git"></i>
+      <a href="https://github.com/moeenriaz2/SISG26" target="_blank">moeenriaz2/SISG26</a>
+      &nbsp;&nbsp;
+      <i class="fas fa-file-alt"></i> <code>analysis/cojo_theory.Rmd</code>
+    </div>
+
+    <!-- nav pills to companion file -->
+    <div class="nav-pill-row">
+      <span style="line-height:2; font-size:0.85rem; color:#6B7280">Companion file:</span>
+      <a class="nav-pill alt" href="cojo_practical.html">
+        <i class="fas fa-terminal"></i> COJO Practical: R Exercises →
+      </a>
+    </div>
+
+    <hr/>
+
+    <p>This document provides a complete mathematical treatment of the
+    <strong>GCTA-COJO conditional and joint analysis method</strong>
+    (Yang et al. <em>Nat Genet</em> 2012). Every formula used in the companion
+    practical is derived here from first principles, with each step
+    labelled and explained.</p>
+
+    <p>By the end of this document you will be able to:</p>
+    <ul>
+      <li>Derive the COJO conditional effect estimator from OLS theory</li>
+      <li>Explain why the conditional standard error is always larger than the marginal SE</li>
+      <li>Understand what the LD reference panel does and why its size matters</li>
+      <li>Calculate the expected statistical power of a conditional test</li>
+      <li>Describe the COJO stepwise algorithm precisely</li>
+    </ul>
+
+
+    <!-- ═══════════ MOTIVATION ═══════════ -->
+    <div class="section-header" id="motivation">
+      <h2><i class="fas fa-question-circle"></i> Motivation: Why Condition?</h2>
+      <p>The problem marginal GWAS cannot solve</p>
+    </div>
+
+    <p>A standard GWAS marginal test evaluates each SNP one at a time:</p>
+
+    <div class="math-box">
+      <div class="math-title">Marginal Test</div>
+      $$H_0: \beta_j = 0 \quad \text{vs} \quad H_1: \beta_j \neq 0$$
+      <p style="margin-top:0.5rem; margin-bottom:0">where \(\beta_j\) is the marginal regression coefficient
+      of phenotype \(Y\) on SNP \(j\), ignoring all other SNPs.</p>
+    </div>
+
+    <p>When two causal variants \(j^*\) and \(k^*\) exist at the same locus with LD
+    \(r_{j^*k^*} \neq 0\), the marginal test at \(k^*\) picks up signal even if
+    \(\beta_{k^*}^{\text{causal}} = 0\), because \(\hat\beta_{k^*} \approx r_{j^*k^*} \cdot \hat\beta_{j^*}\).
+    Conversely, a true secondary signal may be masked by the dominant association.</p>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> The Core Question COJO Answers</div>
+      <p style="font-size:1.05rem; font-style:italic; margin-bottom:0.3rem">
+        "After accounting for all previously selected SNPs, does this SNP explain additional
+        variance in the phenotype?"
+      </p>
+      <p style="margin-bottom:0">Equivalently: is \(\beta_j\) still non-zero in the
+      <em>joint</em> regression that includes all selected SNPs?</p>
+    </div>
+
+    <p>The challenge: large GWAS (N &gt; 100,000) rarely share individual genotypes —
+    only <strong>summary statistics</strong> are publicly available. COJO solves this by showing
+    that the conditional regression can be approximated using only summary statistics
+    plus an external LD reference panel.</p>
+
+
+    <!-- ═══════════ SECTION 1: OLS ═══════════ -->
+    <div class="section-header" id="sec1">
+      <h2><i class="fas fa-superscript"></i> Section 1 · Ordinary Least Squares — Review</h2>
+      <p>Building the vocabulary needed for the COJO derivation</p>
+    </div>
+
+    <h3 id="ols-model">1.1 The Linear Model</h3>
+
+    <p>Let \(\mathbf{y} \in \mathbb{R}^n\) be a quantitative phenotype vector
+    (mean-centred, variance-normalised) and \(\mathbf{x}_j \in \mathbb{R}^n\) be the
+    <strong>mean-centred</strong> dosage vector for SNP \(j\) (values 0, 1, 2 minus their mean).
+    The simple linear model is:</p>
+
+    <div class="math-box">
+      <div class="math-title">Model 1 — Simple Marginal Regression</div>
+      $$\begin{equation}
+        y_i = \mu + \beta_j \, x_{ij} + \varepsilon_i, \qquad
+        \varepsilon_i \overset{iid}{\sim} \mathcal{N}(0,\, \sigma^2_e)
+        \label{eq:marginal}
+      \end{equation}$$
+      <table style="margin-top:0.7rem; font-size:0.9rem">
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td>\(n\)</td><td>GWAS sample size</td></tr>
+        <tr><td>\(\mu\)</td><td>Intercept (phenotype mean, = 0 after centring)</td></tr>
+        <tr><td>\(\beta_j\)</td><td>Additive effect per additional copy of effect allele</td></tr>
+        <tr><td>\(\sigma^2_e\)</td><td>Residual (environmental) variance</td></tr>
+        <tr><td>\(x_{ij}\)</td><td>Dosage of SNP \(j\) in individual \(i\), mean-centred</td></tr>
+      </table>
+    </div>
+
+    <h3 id="ols-estimator">1.2 The OLS Estimator</h3>
+
+    <p>The OLS estimator minimises \(\|\mathbf{y} - \mu\mathbf{1} - \beta_j \mathbf{x}_j\|^2\).
+    With mean-centred columns, the solution is:</p>
+
+    <div class="math-box">
+      <div class="math-title">OLS Estimator — Marginal Effect</div>
+      $$\begin{equation}
+        \hat\beta_j = \frac{\mathbf{x}_j^T \mathbf{y}}{\mathbf{x}_j^T \mathbf{x}_j}
+                    = \frac{\text{Cov}(\mathbf{x}_j,\, \mathbf{y})}{\text{Var}(\mathbf{x}_j)}
+        \label{eq:ols}
+      \end{equation}$$
+      <p style="margin-top:0.6rem; margin-bottom:0">
+        Note that \(\mathbf{x}_j^T \mathbf{x}_j = n \cdot \text{Var}(x_j)\).
+        For a biallelic SNP with effect allele frequency \(f_j\), under Hardy-Weinberg:
+        \(\text{Var}(x_j) = 2 f_j (1-f_j)\).
+      </p>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> Why mean-centering matters</div>
+      <p style="margin-bottom:0">Mean-centering removes the intercept from the normal equations.
+      When \(\mathbf{1}^T \mathbf{x}_j = 0\), the estimator simplifies to
+      \(\hat\beta_j = (\mathbf{x}_j^T \mathbf{x}_j)^{-1} \mathbf{x}_j^T \mathbf{y}\).
+      GCTA internally standardises both genotypes and phenotype, so allele-frequency
+      scaling cancels and the LD matrix needs no D-matrix correction — though we include it
+      explicitly below for full generality.</p>
+    </div>
+
+    <h3 id="ols-se">1.3 Standard Error of the Marginal Estimator</h3>
+
+    <p>Under the classical linear model, the variance of \(\hat\beta_j\) is:</p>
+
+    <div class="math-box">
+      <div class="math-title">Variance of OLS Estimator</div>
+      $$\text{Var}(\hat\beta_j) = \frac{\sigma^2_e}{\mathbf{x}_j^T \mathbf{x}_j}
+        = \frac{\sigma^2_e}{n \cdot \text{Var}(x_j)}$$
+      <p style="margin-top:0.5rem">In practice, \(\sigma^2_e\) is unknown and estimated by:</p>
+      $$\hat\sigma^2_e = \frac{\|\mathbf{y} - \hat\mu\mathbf{1} - \hat\beta_j \mathbf{x}_j\|^2}{n-2}
+        = \frac{n \cdot \text{Var}(y) - \hat\beta_j^2 \cdot n \cdot \text{Var}(x_j)}{n-2}$$
+      <p style="margin-top:0.5rem; margin-bottom:0">So the estimated standard error is:</p>
+      $$\boxed{
+        \widehat{\text{SE}}(\hat\beta_j) = \sqrt{\frac{\text{Var}(y) - \hat\beta_j^2 \cdot \text{Var}(x_j)}{(n-2)\cdot \text{Var}(x_j)}}
+      }$$
+      <p style="margin-top:0.5rem; margin-bottom:0">
+        For large \(n\) and small SNP effects, \(\text{Var}(y) \gg \hat\beta_j^2 \text{Var}(x_j)\),
+        so \(\widehat{\text{SE}} \approx \sqrt{\text{Var}(y) / (n \cdot \text{Var}(x_j))}\).
+        The SE shrinks as \(1/\sqrt{n}\) — doubling sample size halves the SE.
+      </p>
+    </div>
+
+    <div class="derive-step">
+      <div class="step-label">Checkpoint — GWAS test statistic</div>
+      <p style="margin-bottom:0">
+        The marginal Z-score is \(Z_j = \hat\beta_j / \widehat{\text{SE}}(\hat\beta_j)\).
+        Under \(H_0: \beta_j = 0\), asymptotically \(Z_j \sim \mathcal{N}(0,1)\).
+        The two-sided p-value is \(p_j = 2\Phi(-|Z_j|)\).
+        This is exactly the test reported in GWAS summary statistics.
+      </p>
+    </div>
+
+
+    <!-- ═══════════ SECTION 2 ═══════════ -->
+    <div class="section-header" id="sec2">
+      <h2><i class="fas fa-arrows-alt-h"></i> Section 2 · Marginal ↔ Joint: The Key Lemma</h2>
+      <p>How summary statistics encode information about the joint model</p>
+    </div>
+
+    <h3 id="sumstat-lemma">2.1 The Summary-Statistic Representation Lemma</h3>
+
+    <p>Consider \(p\) SNPs with genotype matrix \(\mathbf{X} = [\mathbf{x}_1 | \cdots | \mathbf{x}_p] \in \mathbb{R}^{n \times p}\)
+    (columns mean-centred). Define:</p>
+
+    <div class="math-box">
+      <div class="math-title">Notation</div>
+      <ul style="margin-bottom:0">
+        <li>\(\hat{\boldsymbol\beta} = (\hat\beta_1, \ldots, \hat\beta_p)^T\) — vector of marginal OLS estimates</li>
+        <li>\(\mathbf{D} = \text{diag}(D_1,\ldots,D_p)\), \(D_j = n \cdot \text{Var}(x_j) = \mathbf{x}_j^T\mathbf{x}_j\)</li>
+        <li>\(\mathbf{R} = \text{Cor}(\mathbf{X})\) — \(p \times p\) LD correlation matrix,
+            \(R_{jk} = \frac{\mathbf{x}_j^T \mathbf{x}_k}{\sqrt{D_j D_k}}\)</li>
+        <li>\(\hat{\boldsymbol\beta}^{(J)}\) — joint OLS estimates from regressing \(\mathbf{y}\) on all \(p\) SNPs simultaneously</li>
+      </ul>
+    </div>
+
+    <div class="math-derivation">
+      <div class="math-title">Lemma — Joint from Marginal</div>
+      <p>The joint OLS estimator can be expressed in terms of marginal estimates:</p>
+      $$\begin{equation}
+        \hat{\boldsymbol\beta}^{(J)} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}
+        = \mathbf{D}^{-1/2}\,\mathbf{R}^{-1}\,\mathbf{D}^{-1/2}\,\mathbf{X}^T\mathbf{y}
+        \label{eq:joint}
+      \end{equation}$$
+      <p>And since \(\hat\beta_j = \mathbf{x}_j^T \mathbf{y} / D_j\), we have
+      \(\mathbf{X}^T\mathbf{y} = \mathbf{D}\hat{\boldsymbol\beta}\), so:</p>
+      $$\hat{\boldsymbol\beta}^{(J)} = \mathbf{D}^{-1/2}\,\mathbf{R}^{-1}\,\mathbf{D}^{1/2}\,\hat{\boldsymbol\beta}$$
+    </div>
+
+    <h3 id="sumstat-proof">2.2 Proof Step by Step</h3>
+
+    <div class="derive-step">
+      <div class="step-label">Step A — Decompose X<sup>T</sup>X</div>
+      $$\mathbf{X}^T\mathbf{X} = \mathbf{D}^{1/2}\,\mathbf{R}\,\mathbf{D}^{1/2}$$
+      <p style="margin-bottom:0">because \((\mathbf{X}^T\mathbf{X})_{jk} = \mathbf{x}_j^T\mathbf{x}_k
+      = R_{jk}\sqrt{D_j D_k} = (\mathbf{D}^{1/2}\mathbf{R}\mathbf{D}^{1/2})_{jk}\).</p>
+    </div>
+
+    <div class="derive-step">
+      <div class="step-label">Step B — Invert</div>
+      $$(\mathbf{X}^T\mathbf{X})^{-1} = \mathbf{D}^{-1/2}\,\mathbf{R}^{-1}\,\mathbf{D}^{-1/2}$$
+    </div>
+
+    <div class="derive-step">
+      <div class="step-label">Step C — Express X<sup>T</sup>y in terms of marginal effects</div>
+      $$\mathbf{X}^T\mathbf{y} = \begin{pmatrix}\mathbf{x}_1^T\mathbf{y}\\ \vdots \\ \mathbf{x}_p^T\mathbf{y}\end{pmatrix}
+        = \begin{pmatrix}D_1 \hat\beta_1\\ \vdots \\ D_p \hat\beta_p\end{pmatrix}
+        = \mathbf{D}\hat{\boldsymbol\beta}$$
+    </div>
+
+    <div class="derive-step">
+      <div class="step-label">Step D — Combine</div>
+      $$\hat{\boldsymbol\beta}^{(J)} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}
+        = \mathbf{D}^{-1/2}\,\mathbf{R}^{-1}\,\mathbf{D}^{-1/2}\,\mathbf{D}\,\hat{\boldsymbol\beta}
+        = \mathbf{D}^{-1/2}\,\mathbf{R}^{-1}\,\mathbf{D}^{1/2}\,\hat{\boldsymbol\beta}$$
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> What this means for GWAS</div>
+      <p>The lemma shows that if we have \(\hat{\boldsymbol\beta}\) (from summary statistics),
+      \(\mathbf{D}\) (from allele frequencies: \(D_j = n \cdot 2f_j(1-f_j)\)), and
+      \(\mathbf{R}\) (from an LD reference panel), we can <strong>reconstruct joint regression
+      estimates without any individual-level genotype data</strong>. This is the mathematical
+      foundation of COJO, LDSC, SuSiE-RSS, and many other summary-statistic methods.</p>
+    </div>
+
+
+    <!-- ═══════════ SECTION 3 ═══════════ -->
+    <div class="section-header" id="sec3">
+      <h2><i class="fas fa-compress-arrows-alt"></i> Section 3 · The COJO Conditional Statistic</h2>
+      <p>Deriving the conditional effect estimate and its uncertainty</p>
+    </div>
+
+    <h3 id="cond-model">3.1 The Conditional Model</h3>
+
+    <p>Let \(\mathcal{S}\) be the current set of <em>already-selected</em> SNPs and
+    \(j \notin \mathcal{S}\) a candidate SNP we wish to test. The conditional model is:</p>
+
+    <div class="math-box">
+      <div class="math-title">Model 2 — Conditional Regression</div>
+      $$\begin{equation}
+        y_i = \mu + \beta_j^{(c)}\, x_{ij} + \sum_{k \in \mathcal{S}} \alpha_k\, x_{ik} + \varepsilon_i
+        \label{eq:conditional}
+      \end{equation}$$
+      <p style="margin-top:0.5rem; margin-bottom:0">
+        The parameter of interest is \(\beta_j^{(c)}\) — the <strong>conditional effect</strong>
+        of SNP \(j\) given all selected SNPs. We want to test \(H_0: \beta_j^{(c)} = 0\).
+      </p>
+    </div>
+
+    <p>In matrix notation, define the augmented genotype matrix
+    \(\mathbf{X}_{aug} = [\mathbf{x}_j \,|\, \mathbf{X}_\mathcal{S}]\).
+    The OLS solution for \(\beta_j^{(c)}\) requires inverting
+    \(\mathbf{X}_{aug}^T\mathbf{X}_{aug}\), which is a \((1+|\mathcal{S}|) \times (1+|\mathcal{S}|)\) system.
+    The Frisch-Waugh-Lovell (FWL) theorem gives us a much more elegant path.</p>
+
+    <h3 id="fwl">3.2 The Frisch-Waugh-Lovell Theorem</h3>
+
+    <div class="math-derivation">
+      <div class="math-title">Frisch-Waugh-Lovell (FWL) Theorem</div>
+      <p>In the regression \(\mathbf{y} = \beta_j^{(c)} \mathbf{x}_j + \mathbf{X}_\mathcal{S}\boldsymbol\alpha + \boldsymbol\varepsilon\),
+      the OLS estimate of \(\beta_j^{(c)}\) equals the OLS estimate from regressing
+      the <em>residualised</em> \(\mathbf{y}\) on the <em>residualised</em> \(\mathbf{x}_j\):</p>
+      $$\begin{equation}
+        \hat\beta_j^{(c)} = \frac{\tilde{\mathbf{x}}_j^T \tilde{\mathbf{y}}}{\tilde{\mathbf{x}}_j^T \tilde{\mathbf{x}}_j}
+        \label{eq:fwl}
+      \end{equation}$$
+      <p>where the residuals after projecting out \(\mathbf{X}_\mathcal{S}\) are:</p>
+      $$\tilde{\mathbf{x}}_j = \mathbf{M}_\mathcal{S} \mathbf{x}_j, \qquad
+        \tilde{\mathbf{y}} = \mathbf{M}_\mathcal{S} \mathbf{y}$$
+      $$\mathbf{M}_\mathcal{S} = \mathbf{I}_n - \mathbf{X}_\mathcal{S}(\mathbf{X}_\mathcal{S}^T\mathbf{X}_\mathcal{S})^{-1}\mathbf{X}_\mathcal{S}^T$$
+      <p style="margin-bottom:0">
+        \(\mathbf{M}_\mathcal{S}\) is the <strong>annihilator matrix</strong>:
+        it projects vectors onto the orthogonal complement of the column space of \(\mathbf{X}_\mathcal{S}\).
+        It is symmetric, idempotent (\(\mathbf{M}_\mathcal{S}^2 = \mathbf{M}_\mathcal{S}\)), and has rank \(n - |\mathcal{S}|\).
+      </p>
+    </div>
+
+    <h3 id="cojo-formula">3.3 Deriving the COJO Formula</h3>
+
+    <p>We now translate \eqref{eq:fwl} into summary-statistic quantities using the Lemma from Section 2.</p>
+
+    <div class="math-derivation">
+      <div class="math-title">COJO Conditional Effect — Full Derivation</div>
+
+      <div class="derive-step">
+        <div class="step-label">Step 1 — Residualise x<sub>j</sub> on X<sub>S</sub></div>
+        <p>The projection of \(\mathbf{x}_j\) onto \(\mathbf{X}_\mathcal{S}\) is:</p>
+        $$\hat{\mathbf{x}}_j = \mathbf{X}_\mathcal{S}(\mathbf{X}_\mathcal{S}^T\mathbf{X}_\mathcal{S})^{-1}\mathbf{X}_\mathcal{S}^T\mathbf{x}_j$$
+        <p style="margin-bottom:0">Using Step A–B from Section 2 on the submatrix \(\mathbf{X}_\mathcal{S}\):</p>
+        $$\hat{\mathbf{x}}_j = \mathbf{X}_\mathcal{S}\,\mathbf{D}_\mathcal{S}^{-1/2}\,\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\,\mathbf{D}_\mathcal{S}^{-1/2}\,\mathbf{X}_\mathcal{S}^T\mathbf{x}_j$$
+      </div>
+
+      <div class="derive-step">
+        <div class="step-label">Step 2 — Compute the numerator of (3)</div>
+        <p>The cross-product \(\tilde{\mathbf{x}}_j^T \tilde{\mathbf{y}} = \mathbf{x}_j^T \mathbf{M}_\mathcal{S} \mathbf{y} = \mathbf{x}_j^T\mathbf{y} - \mathbf{x}_j^T\mathbf{X}_\mathcal{S}(\mathbf{X}_\mathcal{S}^T\mathbf{X}_\mathcal{S})^{-1}\mathbf{X}_\mathcal{S}^T\mathbf{y}\)</p>
+        <p>Substituting summary-stat representations:
+          \(\mathbf{x}_j^T\mathbf{y} = D_j\hat\beta_j\) and
+          \(\mathbf{X}_\mathcal{S}^T\mathbf{y} = \mathbf{D}_\mathcal{S}\hat{\boldsymbol\beta}_\mathcal{S}\):</p>
+        $$\tilde{\mathbf{x}}_j^T \tilde{\mathbf{y}} = D_j\hat\beta_j
+          - \mathbf{x}_j^T\mathbf{X}_\mathcal{S}\,\mathbf{D}_\mathcal{S}^{-1/2}\,\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\,\mathbf{D}_\mathcal{S}^{-1/2}\,\mathbf{D}_\mathcal{S}\hat{\boldsymbol\beta}_\mathcal{S}$$
+        <p style="margin-bottom:0">and since \(\mathbf{x}_j^T\mathbf{x}_k = R_{jk}\sqrt{D_jD_k}\), the vector
+        \(\mathbf{x}_j^T\mathbf{X}_\mathcal{S} = (\mathbf{r}_{j\mathcal{S}} \odot \sqrt{D_j\mathbf{D}_\mathcal{S}})^T\)
+        where \(\mathbf{r}_{j\mathcal{S}} = (R_{jk})_{k\in\mathcal{S}}\).</p>
+      </div>
+
+      <div class="derive-step">
+        <div class="step-label">Step 3 — Compute the denominator of (3)</div>
+        $$\tilde{\mathbf{x}}_j^T\tilde{\mathbf{x}}_j = D_j\left(1 - \mathbf{r}_{j\mathcal{S}}^T\,\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\,\mathbf{r}_{j\mathcal{S}}\right) =: V_j^{(c)}$$
+        <p style="margin-bottom:0">This is the <strong>Schur complement</strong> of \(1\) in the block matrix
+        \(\mathbf{R}_{aug}\). It measures how much of SNP \(j\)'s variance is orthogonal to the selected set.</p>
+      </div>
+
+      <div class="derive-step">
+        <div class="step-label">Step 4 — Divide to get the conditional estimate</div>
+        $$\begin{equation}
+          \boxed{
+            \hat\beta_j^{(c)} = \hat\beta_j
+              - \mathbf{r}_{j\mathcal{S}}^T\,\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\,
+                \mathbf{D}_\mathcal{S}^{1/2}\,D_j^{-1/2}\,\hat{\boldsymbol\beta}_\mathcal{S}
+          }
+          \label{eq:cojo}
+        \end{equation}$$
+        <p style="margin-bottom:0">
+          All quantities on the right-hand side are accessible from summary statistics:
+          \(\hat\beta_j\) (marginal effect), \(\mathbf{r}_{j\mathcal{S}}\) (LD from reference panel),
+          \(\mathbf{D}_\mathcal{S}\) and \(D_j\) (from allele frequencies), and
+          \(\hat{\boldsymbol\beta}_\mathcal{S}\) (marginal effects of selected SNPs).
+        </p>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> Intuitive Reading of the COJO Formula</div>
+      <p>The conditional estimate \eqref{eq:cojo} is the marginal estimate minus a <em>correction term</em>.</p>
+      <ul style="margin-bottom:0">
+        <li>\(\mathbf{r}_{j\mathcal{S}}\) — how correlated is SNP \(j\) with the selected set?</li>
+        <li>\(\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\hat{\boldsymbol\beta}_\mathcal{S}\) — what is the unique effect of each selected SNP, corrected for LD among them?</li>
+        <li>The \(\mathbf{D}\) scaling — accounts for different allele frequencies between SNPs</li>
+        <li>If SNP \(j\) is uncorrelated with all selected SNPs (\(\mathbf{r}_{j\mathcal{S}} = \mathbf{0}\)), then \(\hat\beta_j^{(c)} = \hat\beta_j\) — conditioning has no effect.</li>
+        <li>If SNP \(j\) is perfectly correlated with a selected SNP (\(r_{jk}=1\)), then \(\hat\beta_j^{(c)} \approx 0\) — all of its signal is absorbed.</li>
+      </ul>
+    </div>
+
+    <h3 id="cond-se">3.4 Conditional Standard Error</h3>
+
+    <div class="math-box">
+      <div class="math-title">Conditional Variance</div>
+      <p>By FWL, the conditional estimator has variance:</p>
+      $$\text{Var}(\hat\beta_j^{(c)}) = \frac{\sigma^2_e}{\tilde{\mathbf{x}}_j^T\tilde{\mathbf{x}}_j}
+        = \frac{\sigma^2_e}{V_j^{(c)}}
+        = \frac{\sigma^2_e}{D_j\left(1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}}\right)}$$
+      <p>Since \(0 \leq \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}} \leq 1\),
+      we have \(V_j^{(c)} \leq D_j\), and therefore:</p>
+      $$\begin{equation}
+        \boxed{\widehat{\text{SE}}(\hat\beta_j^{(c)}) \;\geq\; \widehat{\text{SE}}(\hat\beta_j)}
+        \label{eq:se-ineq}
+      \end{equation}$$
+      <p style="margin-bottom:0"><strong>The conditional SE is always at least as large as the marginal SE.</strong>
+      Conditioning on correlated SNPs costs degrees of freedom, inflating uncertainty.
+      The inflation factor is \(\sqrt{D_j / V_j^{(c)}} = 1 / \sqrt{1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}}}\)
+      — analogous to the variance inflation factor (VIF) in multiple regression.</p>
+    </div>
+
+    <p>In practice, GCTA estimates the conditional SE as:</p>
+
+    <div class="math-box">
+      <div class="math-title">Practical SE Formula (GCTA Implementation)</div>
+      $$\widehat{\text{SE}}(\hat\beta_j^{(c)}) = \widehat{\text{SE}}(\hat\beta_j) \cdot \sqrt{\frac{D_j}{V_j^{(c)}}}$$
+      <p style="margin-bottom:0">This uses the marginal SE as a plug-in for \(\sigma_e / \sqrt{D_j}\)
+      and then rescales by the square root of the Schur complement ratio.
+      No residual degrees of freedom correction is needed for large \(n\).</p>
+    </div>
+
+    <h3 id="cond-z">3.5 Z-score and p-value</h3>
+
+    <div class="math-box">
+      <div class="math-title">Conditional Test Statistic</div>
+      $$Z_j^{(c)} = \frac{\hat\beta_j^{(c)}}{\widehat{\text{SE}}(\hat\beta_j^{(c)})}
+        \overset{H_0}{\longrightarrow} \mathcal{N}(0, 1)$$
+      $$p_j^{(c)} = 2\Phi\!\left(-\left|Z_j^{(c)}\right|\right)$$
+      <p style="margin-bottom:0">
+        Under \(H_0: \beta_j^{(c)} = 0\), this is asymptotically equivalent to a
+        likelihood ratio test comparing the full model (all \(|\mathcal{S}|+1\) SNPs)
+        against the reduced model (only the \(|\mathcal{S}|\) selected SNPs).
+      </p>
+    </div>
+
+
+    <!-- ═══════════ SECTION 4 ═══════════ -->
+    <div class="section-header" id="sec4">
+      <h2><i class="fas fa-exclamation-triangle"></i> Section 4 · The LD Reference Panel</h2>
+      <p>Why reference quality is critical and what goes wrong when it fails</p>
+    </div>
+
+    <h3 id="ld-error">4.1 LD Estimation Error</h3>
+
+    <p>In the COJO formula, we replace the true \(\mathbf{R}\) with
+    \(\hat{\mathbf{R}}\) estimated from an independent reference panel of size \(N_{LD}\):</p>
+
+    <div class="math-box">
+      <div class="math-title">LD Estimation Error</div>
+      $$\hat{\mathbf{R}} = \mathbf{R} + \boldsymbol\Delta, \qquad
+        E[\Delta_{jk}^2] = O\!\left(\frac{1}{N_{LD}}\right)$$
+      <p style="margin-top:0.5rem; margin-bottom:0">Substituting \(\hat{\mathbf{R}}\) into \eqref{eq:cojo}
+      introduces a bias term in \(\hat\beta_j^{(c)}\) proportional to
+      \(\boldsymbol\Delta \cdot \hat{\boldsymbol\beta}_\mathcal{S}\). When \(N_{LD}\) is small:</p>
+      <ul style="margin-bottom:0">
+        <li>\(\hat{\mathbf{R}}_{\mathcal{S}\mathcal{S}}\) may be nearly singular or non-positive-definite,
+            making \(\hat{\mathbf{R}}_{\mathcal{S}\mathcal{S}}^{-1}\) numerically unstable</li>
+        <li>Small off-diagonal errors \(\Delta_{jk}\) get amplified by the matrix inversion</li>
+        <li>False positive selected SNPs appear when \(V_j^{(c)}\) is underestimated
+            (making the conditional SE appear smaller than it truly is)</li>
+      </ul>
+    </div>
+
+    <div class="warn-box">
+      <div class="warn-title"><i class="fas fa-exclamation-triangle"></i> Rule of Thumb (Yang et al. GCTA website)</div>
+      <p>Use \(N_{LD} \geq 4{,}000\) individuals from the <strong>same ancestry</strong> as the GWAS sample.
+      Ancestry mismatch can be more damaging than small \(N_{LD}\) because it introduces
+      systematic bias in \(\hat R_{jk}\), not just variance.</p>
+      <p style="margin-bottom:0"><strong>Practical check:</strong> compare allele frequencies in
+      the LD reference vs the GWAS. If frequencies differ by &gt;5% for many SNPs, the
+      LD panel may be mismatched.</p>
+    </div>
+
+    <h3 id="collinear">4.2 Collinearity Threshold</h3>
+
+    <p>The Schur complement \(1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}}\)
+    measures the fraction of SNP \(j\)'s variance that is independent of the selected set.
+    When this approaches zero, SNP \(j\) is <em>collinear</em> with the selected SNPs and
+    the conditional SE explodes.</p>
+
+    <div class="math-box">
+      <div class="math-title">Collinearity Criterion (--cojo-collinear &delta;)</div>
+      $$\text{Remove candidate SNP } j \text{ if:}
+        \quad 1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}} < \delta$$
+      <table style="margin-top:0.6rem">
+        <tr><th>\(\delta\)</th><th>Meaning</th><th>Recommendation</th></tr>
+        <tr><td>0.9 (default)</td><td>Remove only SNPs sharing &gt;90% variance with selected set</td><td>Too permissive when \(N_{LD}&lt;2{,}000\)</td></tr>
+        <tr><td>0.1</td><td>Remove SNPs sharing &gt;90% of their variance</td><td>Recommended when \(N_{LD}&lt;2{,}000\)</td></tr>
+        <tr><td>0.01</td><td>Very strict — only truly independent SNPs selected</td><td>May miss weakly independent real signals</td></tr>
+      </table>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> Connection to VIF</div>
+      <p style="margin-bottom:0">The quantity \(1/(1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}})\)
+      is the variance inflation factor (VIF) of SNP \(j\) given \(\mathcal{S}\).
+      A VIF &gt; 10 (corresponding to \(\delta &lt; 0.1\)) is the traditional threshold
+      for declaring multicollinearity in regression diagnostics.
+      COJO's default \(\delta = 0.9\) corresponds to VIF &gt; 1.11 — extremely lenient —
+      while \(\delta = 0.1\) corresponds to VIF &gt; 1.11... wait, it corresponds to
+      VIF \(= 1/(1-0.9) = 10\) when \(\mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}} = 0.9\).
+      This is exactly the classical regression textbook threshold for multicollinearity.</p>
+    </div>
+
+
+    <!-- ═══════════ SECTION 5 ═══════════ -->
+    <div class="section-header" id="sec5">
+      <h2><i class="fas fa-chart-line"></i> Section 5 · Statistical Power of the Conditional Test</h2>
+      <p>How genetics architecture determines detection probability</p>
+    </div>
+
+    <div class="math-box">
+      <div class="math-title">Non-Centrality Parameter (NCP)</div>
+      <p>Under the alternative \(H_1: \beta_j^{(c)} = \beta^*\), the test statistic
+      \(Z_j^{(c)} \sim \mathcal{N}(\lambda_j^{(c)}, 1)\) where:</p>
+      $$\begin{equation}
+        \lambda_j^{(c)} = \frac{\beta^*}{\widehat{\text{SE}}(\hat\beta_j^{(c)})}
+          = \frac{|\beta^*| \sqrt{V_j^{(c)}}}{\sigma_e}
+          = |\beta^*| \sqrt{\frac{D_j(1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}})}{\sigma^2_e}}
+        \label{eq:ncp}
+      \end{equation}$$
+      <p>Expanding \(D_j = n \cdot 2f_j(1-f_j)\) and defining
+      \(q_j = \beta^{*2} \cdot 2f_j(1-f_j)\) (variance explained by SNP \(j\)):</p>
+      $$\lambda_j^{(c)} = \sqrt{\frac{n \cdot q_j \cdot (1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}})}{\sigma^2_e}}$$
+    </div>
+
+    <div class="math-box">
+      <div class="math-title">Power Formula</div>
+      $$\begin{equation}
+        \text{Power}^{(c)}_j(\alpha) = \Phi\!\left(\lambda_j^{(c)} - z_{\alpha/2}\right) + \Phi\!\left(-\lambda_j^{(c)} - z_{\alpha/2}\right)
+        \approx \Phi\!\left(\lambda_j^{(c)} - z_{\alpha/2}\right)
+        \label{eq:power}
+      \end{equation}$$
+      <p>where \(z_{\alpha/2} = \Phi^{-1}(1-\alpha/2)\). For the genome-wide threshold
+      \(\alpha = 5 \times 10^{-8}\), \(z_{\alpha/2} \approx 5.45\). The second term is
+      negligible for \(\lambda \gg 0\).</p>
+      <p style="margin-bottom:0"><strong>Key implications:</strong></p>
+      <ul style="margin-bottom:0">
+        <li>Power increases with \(n\) (more GWAS samples)</li>
+        <li>Power increases with \(q_j\) (larger effect size)</li>
+        <li>Power <em>decreases</em> when \(\mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}}\) increases — conditioning on correlated SNPs reduces power</li>
+        <li>A secondary signal in the same LD block has lower power than if it were at a fresh locus</li>
+      </ul>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> Power penalty for conditioning</div>
+      <p>If \(r^2_{j, \text{lead}} = 0.5\) (moderately correlated with lead SNP), then the conditional NCP is
+      \(\lambda_j^{(c)} = \lambda_j \sqrt{1-0.5} \approx 0.71 \cdot \lambda_j\).
+      Power at NCP = 5 drops from ~50% to ~17% — a dramatic reduction.
+      This explains why COJO misses some true secondary signals when they are in moderate LD
+      with the primary signal.</p>
+    </div>
+
+
+    <!-- ═══════════ SECTION 6 ═══════════ -->
+    <div class="section-header" id="sec6">
+      <h2><i class="fas fa-list-ol"></i> Section 6 · The COJO Stepwise Algorithm</h2>
+      <p>How GCTA-COJO iterates to find all independent signals</p>
+    </div>
+
+    <div class="math-box">
+      <div class="math-title">COJO-SLCT Algorithm (Yang et al. 2012)</div>
+      <ol style="margin-bottom:0; line-height:2">
+        <li><strong>Initialise:</strong> \(\mathcal{S} = \emptyset\). Compute all marginal p-values \(\{p_j\}\).</li>
+        <li><strong>Select:</strong> \(j^* = \arg\min_{j \notin \mathcal{S}} p_j^{(c)}\) where
+            \(p_j^{(c)}\) is computed conditionally on \(\mathcal{S}\)
+            (uses marginal \(p_j\) on first iteration when \(\mathcal{S} = \emptyset\)).</li>
+        <li><strong>Add:</strong> If \(p_{j^*}^{(c)} &lt; \alpha_{\text{sel}}\) and the collinearity criterion is satisfied,
+            set \(\mathcal{S} \leftarrow \mathcal{S} \cup \{j^*\}\).</li>
+        <li><strong>Prune:</strong> Refit the joint model on all SNPs in \(\mathcal{S}\) simultaneously.
+            Remove any SNP \(k \in \mathcal{S}\) whose joint p-value exceeds \(\alpha_{\text{sel}}\).</li>
+        <li><strong>Repeat:</strong> Return to Step 2 until no new SNP can be added.</li>
+        <li><strong>Output:</strong> The final set \(\mathcal{S}\) with joint effect estimates \(\hat\beta_k^{(J)}\)
+            and joint p-values.</li>
+      </ol>
+    </div>
+
+    <div class="warn-box">
+      <div class="warn-title"><i class="fas fa-exclamation-triangle"></i> Limitations of the Stepwise Approach</div>
+      <ul style="margin-bottom:0">
+        <li><strong>Order dependence:</strong> Selection of the first SNP conditions all subsequent tests — a non-causal SNP selected first can mask true causal signals</li>
+        <li><strong>Greedy search:</strong> COJO finds a local optimum, not the globally best joint model</li>
+        <li><strong>Not a fine-mapping method:</strong> COJO identifies <em>regions of signal</em>; it does not rank individual SNPs by causal probability — use SuSiE for that</li>
+        <li><strong>Assumes common variants:</strong> COJO may behave poorly for rare variants (MAF &lt; 1%) where LD estimation from reference panels is unreliable</li>
+      </ul>
+    </div>
+
+
+    <!-- ═══════════ SUMMARY ═══════════ -->
+    <div class="section-header" id="summary">
+      <h2><i class="fas fa-check-circle"></i> Summary: Formula Reference Sheet</h2>
+      <p>Quick-reference table of all key equations</p>
+    </div>
+
+    <table>
+      <tr>
+        <th>Equation</th>
+        <th>Formula</th>
+        <th>Key insight</th>
+      </tr>
+      <tr>
+        <td>Marginal OLS</td>
+        <td>\(\hat\beta_j = \text{Cov}(x_j,y)/\text{Var}(x_j)\)</td>
+        <td>Accessible from summary stats via \(D_j\hat\beta_j = \mathbf{x}_j^T\mathbf{y}\)</td>
+      </tr>
+      <tr>
+        <td>Marginal SE</td>
+        <td>\(\text{SE}_j \approx \sqrt{\text{Var}(y)/(n \cdot 2f_j(1-f_j))}\)</td>
+        <td>Decreases as \(1/\sqrt{n}\); increases for rare variants</td>
+      </tr>
+      <tr>
+        <td>Joint from marginal</td>
+        <td>\(\hat{\boldsymbol\beta}^{(J)} = \mathbf{D}^{-1/2}\mathbf{R}^{-1}\mathbf{D}^{1/2}\hat{\boldsymbol\beta}\)</td>
+        <td>Core lemma enabling summary-stat methods</td>
+      </tr>
+      <tr>
+        <td>Conditional effect</td>
+        <td>\(\hat\beta_j^{(c)} = \hat\beta_j - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{D}_\mathcal{S}^{1/2}D_j^{-1/2}\hat{\boldsymbol\beta}_\mathcal{S}\)</td>
+        <td>Marginal effect minus LD-weighted contribution of selected SNPs</td>
+      </tr>
+      <tr>
+        <td>Conditional variance</td>
+        <td>\(V_j^{(c)} = D_j(1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}})\)</td>
+        <td>Schur complement; always \(\leq D_j\)</td>
+      </tr>
+      <tr>
+        <td>Conditional SE</td>
+        <td>\(\text{SE}_j^{(c)} = \text{SE}_j \sqrt{D_j/V_j^{(c)}}\)</td>
+        <td>Always \(\geq \text{SE}_j\); VIF = \(D_j/V_j^{(c)}\)</td>
+      </tr>
+      <tr>
+        <td>Collinearity criterion</td>
+        <td>\(1 - \mathbf{r}_{j\mathcal{S}}^T\mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1}\mathbf{r}_{j\mathcal{S}} &lt; \delta\)</td>
+        <td>VIF threshold; \(\delta=0.1\) corresponds to VIF = 10</td>
+      </tr>
+      <tr>
+        <td>NCP (conditional)</td>
+        <td>\(\lambda_j^{(c)} = |\beta^*|\sqrt{V_j^{(c)}/\sigma^2_e}\)</td>
+        <td>Reduced vs marginal NCP by factor \(\sqrt{1-r^2_{j\mathcal{S}}}\)</td>
+      </tr>
+      <tr>
+        <td>Power</td>
+        <td>\(\Phi(\lambda_j^{(c)} - z_{\alpha/2})\)</td>
+        <td>Increases with \(n\), \(q_j\); decreases with LD to selected set</td>
+      </tr>
+    </table>
+
+    <div class="nav-pill-row" style="margin-top:1.5rem">
+      <span style="line-height:2; font-size:0.85rem; color:#6B7280">Ready to put theory into practice?</span>
+      <a class="nav-pill alt" href="cojo_practical.html">
+        <i class="fas fa-terminal"></i> Go to COJO Practical: R Exercises →
+      </a>
+    </div>
+
+    <hr/>
+    <footer>
+      <p>
+        <strong>SISG26 — Meta-Analysis in Statistical Genetics</strong> &nbsp;|&nbsp;
+        Dr. Moeen Riaz &nbsp;|&nbsp;
+        <em>Slides modified from Dr. Loic Yengo previous SISG course</em>
+      </p>
+      <p>
+        <a href="https://github.com/moeenriaz2/SISG26" target="_blank">
+          <i class="fab fa-github"></i> moeenriaz2/SISG26</a>
+        &nbsp;|&nbsp;
+        <a href="https://joellembatchou.github.io/SISG2025_Association_Mapping/" target="_blank">Original SISG2025 QG3</a>
+        &nbsp;|&nbsp;
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>
+      </p>
+      <p style="font-size:0.78rem">
+        Yang J et al. Conditional and joint multiple-SNP analysis of GWAS summary statistics. <em>Nat Genet</em> 2012 &nbsp;|&nbsp;
+        Frisch R, Waugh RJ. Partial time regressions as compared with individual trends. <em>Econometrica</em> 1933 &nbsp;|&nbsp;
+        Yengo L et al. <em>Nature</em> 2022
+      </p>
+    </footer>
+
+  </div><!-- /col -->
+</div><!-- /row -->
+</div><!-- /container -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

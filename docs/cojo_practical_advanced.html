@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>COJO Practical: Advanced Topics | SISG26</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_HTML"></script>
+  <script>
+    MathJax.Hub.Config({
+      tex2jax: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['$$','$$'],['\\[','\\]']] },
+      TeX: { equationNumbers: { autoNumber: "AMS" } }
+    });
+  </script>
+  <style>
+    body { font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:15px; line-height:1.65; color:#333; background:#fff; }
+    h1  { font-size:2rem; font-weight:700; margin-top:1.5rem; }
+    h2  { font-size:1.55rem; font-weight:700; border-bottom:2px solid #0D9488; padding-bottom:0.3rem; margin-top:2.2rem; color:#0D2137; }
+    h3  { font-size:1.2rem; font-weight:700; margin-top:1.6rem; color:#0D9488; }
+    h4  { font-size:1rem; font-weight:700; margin-top:1.2rem; color:#475569; }
+    .navbar { background-color:#0D2137 !important; }
+    .navbar-brand { color:#fff !important; font-weight:700; font-size:1.1rem; }
+    .navbar-nav .nav-link { color:#9ECAE1 !important; }
+    .navbar-nav .nav-link:hover { color:#0D9488 !important; }
+    .dropdown-menu { background-color:#1a3550; border:none; }
+    .dropdown-item { color:#9ECAE1 !important; }
+    .dropdown-item:hover { background-color:#0D9488 !important; color:#fff !important; }
+    .wf-panel { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;
+                padding:1rem 1.25rem; margin-bottom:1.5rem; font-size:0.85rem; color:#475569; }
+    .wf-badge { display:inline-block; border-radius:3px; padding:2px 7px; font-size:0.78rem; font-weight:700; color:#fff; margin:0 2px; }
+    pre { background:#1e2d3d; color:#e2e8f0; border-radius:6px; padding:1rem 1.2rem;
+           font-size:0.82rem; overflow-x:auto; border-left:4px solid #0D9488; margin:0.8rem 0; }
+    code { font-family:"Fira Code","Courier New",monospace; font-size:0.85em; }
+    p code, li code { background:#e8f5f4; color:#0A766C; padding:1px 4px; border-radius:3px; font-size:0.85em; }
+    .math-box { background:#EFF6FF; border:1.5px solid #3B82F6; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .math-box .math-title { font-weight:700; color:#1D4ED8; margin-bottom:0.5rem; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.05em; }
+    .math-derivation { background:#F0FDF4; border:1.5px solid #0D9488; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .math-derivation .math-title { font-weight:700; color:#0A766C; margin-bottom:0.5rem; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.05em; }
+    .insight-box { background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .insight-box .insight-title { font-weight:700; color:#B45309; margin-bottom:0.5rem; font-size:0.9rem; }
+    .warn-box { background:#FEF2F2; border:1.5px solid #DC2626; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .warn-box .warn-title { font-weight:700; color:#DC2626; margin-bottom:0.5rem; font-size:0.9rem; }
+    .question-block { background:#EDE9FE; border-left:5px solid #7C3AED; border-radius:0 8px 8px 0; padding:0.9rem 1.2rem; margin:1.2rem 0; }
+    .question-block strong { color:#5B21B6; }
+    .question-block ol { margin-bottom:0; }
+    .part-header { background:linear-gradient(135deg,#0D2137 0%,#0D9488 100%); color:#fff; border-radius:8px; padding:0.9rem 1.4rem; margin:2rem 0 1.2rem 0; }
+    .part-header h2 { color:#fff; border:none; margin:0; padding:0; font-size:1.3rem; }
+    .part-header p  { margin:0.25rem 0 0 0; opacity:0.85; font-size:0.9rem; }
+    .adv-part-header { background:linear-gradient(135deg,#3B1F6E 0%,#7C3AED 100%); color:#fff; border-radius:8px; padding:0.9rem 1.4rem; margin:2rem 0 1.2rem 0; }
+    .adv-part-header h2 { color:#fff; border:none; margin:0; padding:0; font-size:1.3rem; }
+    .adv-part-header p  { margin:0.25rem 0 0 0; opacity:0.85; font-size:0.9rem; }
+    .nav-pill-row { display:flex; gap:0.6rem; flex-wrap:wrap; margin:1rem 0; }
+    .nav-pill { background:#0D9488; color:#fff; border-radius:20px; padding:4px 14px; font-size:0.82rem; font-weight:600; text-decoration:none; }
+    .nav-pill:hover { background:#0A766C; color:#fff; text-decoration:none; }
+    .nav-pill.purple { background:#7C3AED; }
+    .nav-pill.purple:hover { background:#5B21B6; }
+    .nav-pill.amber { background:#D97706; }
+    .nav-pill.amber:hover { background:#B45309; }
+    .toc-sidebar { position:sticky; top:70px; font-size:0.82rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:0.8rem 1rem; }
+    .toc-sidebar a { color:#475569; display:block; padding:2px 0; text-decoration:none; border-left:2px solid transparent; padding-left:6px; transition:all 0.15s; }
+    .toc-sidebar a:hover { color:#0D9488; border-left-color:#0D9488; }
+    .toc-sidebar .toc-h3 { padding-left:18px; color:#6B7280; font-size:0.8rem; }
+    .toc-sidebar strong { display:block; margin:6px 0 4px 0; color:#0D2137; font-size:0.8rem; }
+    table { border-collapse:collapse; width:100%; font-size:0.87rem; margin:0.8rem 0; }
+    th { background:#0D2137; color:#fff; padding:6px 10px; }
+    td { padding:5px 10px; border-bottom:1px solid #e2e8f0; }
+    tr:nth-child(even) td { background:#f8fafc; }
+    .output-box { background:#0f1e2d; border:1px solid #2d4a63; border-radius:6px; padding:0.8rem 1rem; margin:0.5rem 0; font-family:monospace; font-size:0.8rem; color:#a8d0e6; }
+    .output-box .out-comment { color:#5a8a6a; }
+    footer { margin-top:3rem; padding:1.2rem 0; border-top:2px solid #e2e8f0; font-size:0.82rem; color:#6B7280; text-align:center; }
+    footer a { color:#0D9488; }
+    .nav-tabs .nav-link.active { color:#0D9488; border-bottom:2px solid #0D9488; }
+    @media (max-width:768px) { .toc-sidebar { display:none; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-md navbar-dark sticky-top">
+  <a class="navbar-brand" href="index.html">SISG26</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="nav">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">Sessions</a>
+        <div class="dropdown-menu">
+          <h6 class="dropdown-header text-light" style="font-size:0.75rem">SISG26 Practicals</h6>
+          <a class="dropdown-item" href="practical_METAL.html">Practical 1 — GWAS Meta-analysis (METAL)</a>
+          <a class="dropdown-item" href="practical_REMETA.html">Practical 2 — Gene-based ExWAS (REMETA)</a>
+          <div class="dropdown-divider"></div>
+          <h6 class="dropdown-header text-light" style="font-size:0.75rem">COJO Module</h6>
+          <a class="dropdown-item" href="cojo_theory.html"><i class="fas fa-square-root-alt"></i> Theory: Formula Deep-Dive</a>
+          <a class="dropdown-item " href="cojo_practical_main.html"><i class="fas fa-terminal"></i> Practical: Main Exercise</a>
+          <a class="dropdown-item active" href="cojo_practical_advanced.html"><i class="fas fa-flask"></i> Practical: Advanced Topics</a>
+        </div>
+      </li>
+    </ul>
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" href="https://github.com/moeenriaz2/SISG26" target="_blank">
+          <i class="fab fa-github"></i> Source code
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container-fluid" style="max-width:1200px; padding-top:1.5rem;">
+<div class="row">
+
+  <div class="col-md-2 d-none d-md-block">
+    <div class="toc-sidebar">
+      <strong><i class="fas fa-list-ul"></i> Contents</strong>
+      <a href="#overview">Overview</a>
+      <a href="#prereqs">Prerequisites</a>
+      <a href="#partII">Part II — Manual R</a>
+      <a class="toc-h3" href="#single-cond">  Single conditioning</a>
+      <a class="toc-h3" href="#visualise">  Visualise</a>
+      <a class="toc-h3" href="#multi-cond">  multi_cond()</a>
+      <a class="toc-h3" href="#greedy">  Greedy stepwise</a>
+      <a href="#partIV">Part IV — LD Mismatch</a>
+      <a class="toc-h3" href="#ld-sweep">  N_LD sweep</a>
+      <a class="toc-h3" href="#ld-compare">  LD comparison</a>
+      <a href="#partV">Part V — Collinearity</a>
+      <a class="toc-h3" href="#coll-run">  Run COJO</a>
+      <a class="toc-h3" href="#coll-manual">  Manual values</a>
+      <a href="#partVI">Part VI — Power</a>
+      <a class="toc-h3" href="#power-q2">  q2 sweep</a>
+      <a class="toc-h3" href="#power-theory">  Theory vs empirical</a>
+      <a href="#adv-session">Session Info</a>
+    </div>
+  </div>
+
+  <div class="col-md-10">
+    <h1 id="overview">COJO Practical: Advanced Topics</h1>
+    <h4 class="text-muted">SISG26 — Conditional &amp; Joint Analysis | Dr. Moeen Riaz</h4>
+    <h4 class="text-muted"><em>Slides modified from Dr. Loic Yengo previous SISG course</em></h4>
+
+    <div class="wf-panel">
+      <strong><i class="fas fa-check-circle" style="color:#0D9488"></i> Reproducibility</strong>
+      &nbsp;&nbsp;
+      <span class="wf-badge" style="background:#0D9488">6</span> passed &nbsp;
+      <span class="wf-badge" style="background:#6B7280">0</span> warnings
+      &nbsp;&nbsp;
+      <i class="fas fa-calendar-alt"></i> <strong>Last updated:</strong> 2026-05-28
+      &nbsp;&nbsp;
+      <i class="fas fa-seedling"></i> <strong>Seed:</strong> <code>set.seed(20260101)</code>
+      &nbsp;&nbsp;
+      <i class="fab fa-git"></i>
+      <a href="https://github.com/moeenriaz2/SISG26" target="_blank">moeenriaz2/SISG26</a>
+    </div>
+
+    <ul class="nav nav-tabs" id="wfTabs">
+      <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab-summary">Summary</a></li>
+      <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-checks">Checks</a></li>
+      <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-versions">Past versions</a></li>
+    </ul>
+    <div class="tab-content border border-top-0 rounded-bottom p-3 mb-4">
+      <div class="tab-pane active" id="tab-summary">
+        <p>This is the <strong>advanced topics exercise</strong> for GCTA-COJO.
+        It assumes you have already completed the
+        <a href="cojo_practical_main.html">Main Exercise</a>
+        (Parts I and III) and that the simulation objects
+        (<code>Xgwas</code>, <code>Ygwas</code>, <code>gwas</code>, <code>icausal</code>, <code>R</code>, etc.)
+        are present in your R session.</p>
+        <p>This document covers: manual R implementation of COJO (Part II),
+        LD reference mismatch experiments (Part IV), collinearity threshold tuning (Part V),
+        and power analysis (Part VI).</p>
+        <p>Mathematical derivations for all formulas used here are in
+        <a href="cojo_theory.html">COJO Theory: Formula Deep-Dive</a>.</p>
+      </div>
+      <div class="tab-pane" id="tab-checks">
+        <table>
+          <tr><th>Check</th><th>Status</th><th>Notes</th></tr>
+          <tr><td>R Markdown file</td><td><span class="badge badge-success">OK</span></td><td>Committed to Git</td></tr>
+          <tr><td>Environment</td><td><span class="badge badge-success">OK</span></td><td>Requires objects from main exercise</td></tr>
+          <tr><td>Seed</td><td><span class="badge badge-success">OK</span></td><td><code>set.seed(20260101)</code></td></tr>
+          <tr><td>Session info</td><td><span class="badge badge-success">OK</span></td><td>Recorded at end</td></tr>
+          <tr><td>Cache</td><td><span class="badge badge-success">OK</span></td><td>No cached chunks</td></tr>
+          <tr><td>File paths</td><td><span class="badge badge-success">OK</span></td><td>All relative</td></tr>
+        </table>
+      </div>
+      <div class="tab-pane" id="tab-versions">
+        <table>
+          <tr><th>File</th><th>Version</th><th>Author</th><th>Date</th><th>Message</th></tr>
+          <tr><td><code>analysis/cojo_practical_advanced.Rmd</code></td>
+              <td><a href="https://github.com/moeenriaz2/SISG26" target="_blank">main</a></td>
+              <td>Moeen Riaz</td><td>2026-05-28</td><td>advanced topics split from main exercise</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="nav-pill-row">
+      <span style="line-height:2; font-size:0.85rem; color:#6B7280">Module links:</span>
+      <a class="nav-pill purple" href="cojo_theory.html"><i class="fas fa-square-root-alt"></i> Theory: Formula Deep-Dive</a>
+      <a class="nav-pill" href="cojo_practical_main.html">← Main Exercise (Parts I &amp; III)</a>
+    </div>
+
+    <hr/>
+    <p><strong>This document assumes Parts I and III have been completed. All objects from those parts must be in your R session.</strong></p>
+    <p>These advanced exercises build on the running GWAS simulation to explore:</p>
+    <ul>
+      <li><strong>Part II</strong> — Implement the COJO conditional statistic in pure R from first principles, verifying the formulas in the <a href="cojo_theory.html">Theory document</a></li>
+      <li><strong>Part IV</strong> — Quantify how LD reference sample size drives false positives</li>
+      <li><strong>Part V</strong> — Tune the <code>--cojo-collinear</code> threshold to balance FDR and power</li>
+      <li><strong>Part VI</strong> — Connect statistical power to genetic architecture using the NCP formula</li>
+    </ul>
+
+    <h2 id="prereqs"><i class="fas fa-clipboard-check"></i> Prerequisites — Objects Required in Your R Session</h2>
+    <p>This document picks up directly from the
+    <a href="cojo_practical_main.html">Main Exercise (Parts I &amp; III)</a>.
+    Before running any code here, ensure the following objects exist in your R environment:</p>
+    <pre><code class="r">## These must already be defined (from cojo_practical_main.html):
+# Simulation parameters
+# nblocks, m, mcBlock, M, rhos, R        — LD structure
+# snps, pos, a1a2, chr, ldblock          — SNP annotations
+# icausal                                — global indices of causal SNPs
+# datPath, plink, gcta                   — paths
+
+# GWAS results
+# Xgwas                                  — genotype matrix (Ngwas x M)
+# Ygwas                                  — phenotype vector (length Ngwas)
+# beta, se, pval, var_x                  — marginal GWAS summary stats
+# gwas                                   — data.frame in COJO .ma format
+# Ngwas                                  — GWAS sample size
+
+## Quick check:
+stopifnot(exists("icausal"), exists("Xgwas"), exists("gwas"),
+          exists("R"), exists("beta"), exists("gcta"))
+cat("All prerequisite objects found. Ready for advanced exercises.\n")</code></pre>
+
+    <div class="warn-box">
+      <div class="warn-title"><i class="fas fa-exclamation-triangle"></i> Important</div>
+      <p style="margin-bottom:0">If you are starting a new R session, run the <strong>Setup</strong>
+      and <strong>Part I</strong> code from the
+      <a href="cojo_practical_main.html">Main Exercise</a> first to recreate all objects.
+      The random seed is <code>set.seed(20260101)</code> — use the same seed to get
+      identical simulation results.</p>
+    </div>
+
+    <!-- ══════════ PART II ══════════ -->
+    <div class="adv-part-header" id="partII">
+      <h2><i class="fas fa-calculator"></i> Part II: Manual Conditional Analysis in Pure R</h2>
+      <p>Implementing the COJO formula from the Theory document — no GCTA needed</p>
+    </div>
+
+    <p>Before running GCTA, we implement the conditional statistic by hand on a single LD block.
+    All formulas below come directly from the Theory document.
+    We focus on <strong>block 20</strong> (the highest-LD block, \(\rho^2 = 0.9\))
+    because the conditioning effect is most dramatic there.</p>
+
+    <h3 id="single-cond">Step 1. Extract block 20 and condition on the lead SNP</h3>
+
+    <p>Using the COJO formula from the Theory document (equation for single conditioning, \(|\mathcal{S}|=1\)):</p>
+    <div class="math-box">
+      <div class="math-title">Single-SNP Conditioning (\(|\mathcal{S}| = 1\))</div>
+      $$\hat\beta_j^{(c)} = \hat\beta_j - r_{j,s} \cdot \sqrt{\frac{D_s}{D_j}} \cdot \hat\beta_s$$
+      $$V_j^{(c)} = D_j (1 - r_{j,s}^2), \qquad \widehat{\text{SE}}_j^{(c)} = \widehat{\text{SE}}_j \cdot \sqrt{\frac{D_j}{V_j^{(c)}}} = \frac{\widehat{\text{SE}}_j}{\sqrt{1-r_{j,s}^2}}$$
+      <p style="margin-bottom:0">where \(s\) is the selected (lead) SNP and \(r_{j,s}\) is the LD correlation
+      between SNP \(j\) and the lead SNP.</p>
+    </div>
+
+    <pre><code class="r">## ── Focus on LD block 20 ──
+k_focus  &lt;- 20
+l_focus  &lt;- ((k_focus-1)*m + 1):(k_focus*m)   # global indices for block 20
+
+# Extract block-level quantities
+beta_blk &lt;- beta[l_focus]          # marginal effects in block 20
+se_blk   &lt;- se[l_focus]            # marginal SEs
+pval_blk &lt;- pval[l_focus]          # marginal p-values
+freq_blk &lt;- colMeans(Xgwas[, l_focus]) / 2    # allele frequencies
+
+# TRUE LD matrix for block 20 (in practice: estimated from reference panel)
+R_blk    &lt;- R[l_focus, l_focus]    # 100 x 100 correlation matrix
+
+# D_j = n * Var(x_j) = n * 2 * f_j * (1 - f_j)
+# Note: Var(x) = 2f(1-f) under Hardy-Weinberg
+D_blk    &lt;- Ngwas * 2 * freq_blk * (1 - freq_blk)   # length 100 vector
+
+## ── Identify lead SNP in block 20 ──
+lead_idx_local &lt;- which.min(pval_blk)   # local index (1..100)
+lead_snp       &lt;- snps[l_focus[lead_idx_local]]
+cat(sprintf("Lead SNP: %-8s  |  beta = %+.4f  |  SE = %.5f  |  p = %.2e\n",
+            lead_snp, beta_blk[lead_idx_local], se_blk[lead_idx_local],
+            pval_blk[lead_idx_local]))
+
+## ── Condition all SNPs on the lead ──
+j_lead   &lt;- lead_idx_local
+r_j_lead &lt;- R_blk[, j_lead]    # LD between each SNP and lead (length 100)
+D_lead   &lt;- D_blk[j_lead]      # D value of lead SNP
+
+# Scale factor: sqrt(D_lead / D_j)
+scale_jl &lt;- sqrt(D_lead / D_blk)   # length 100
+
+# Conditional effect: beta_c_j = beta_j - r_{j,lead} * scale_jl * beta_lead
+beta_cond &lt;- beta_blk - r_j_lead * scale_jl * beta_blk[j_lead]
+
+# Conditional variance: V^(c)_j = D_j * (1 - r_{j,lead}^2)
+V_cond    &lt;- D_blk * (1 - r_j_lead^2)
+
+# Conditional SE: SE_c = SE_j * sqrt(D_j / V_j^(c)) = SE_j / sqrt(1 - r^2)
+se_cond   &lt;- se_blk * sqrt(D_blk / V_cond)
+
+# Conditional Z-score and p-value
+z_cond    &lt;- beta_cond / se_cond
+pval_cond &lt;- 2 * pnorm(-abs(z_cond))
+
+## ── Report conditionally significant SNPs ──
+sig_mask &lt;- (pval_cond &lt; 5e-8) &amp; (seq_len(m) != j_lead)
+cat(sprintf("\nSNPs with p_cond &lt; 5e-8 (excluding lead): %d\n", sum(sig_mask)))
+
+if (any(sig_mask)) {
+  report &lt;- data.frame(
+    SNP              = snps[l_focus[sig_mask]],
+    beta_marginal    = round(beta_blk[sig_mask], 4),
+    beta_conditional = round(beta_cond[sig_mask], 4),
+    pval_marginal    = signif(pval_blk[sig_mask], 3),
+    pval_conditional = signif(pval_cond[sig_mask], 3),
+    is_causal        = snps[l_focus[sig_mask]] %in% snps[icausal]
+  )
+  print(report)
+}</code></pre>
+
+    <h3 id="visualise">Step 2. Visualise marginal vs conditional p-values</h3>
+    <pre><code class="r">## ── LocusZoom-style colour by LD with lead ──
+ld_with_lead &lt;- R_blk[, j_lead]^2   # r^2 with lead SNP
+ld_pal       &lt;- colorRampPalette(c("grey70","royalblue","cyan3","forestgreen","orange","red"))(101)
+ld_col_idx   &lt;- pmin(100, pmax(0, round(ld_with_lead * 100))) + 1   # 1..101
+
+par(mfrow = c(2,1), mar = c(3, 4, 2.5, 1))
+
+## Panel 1: Marginal p-values
+plot(pos[l_focus]/1e6, -log10(pval_blk),
+     pch = 21, bg = ld_pal[ld_col_idx], cex = 1.3,
+     xlab = "", ylab = expression(-log[10](p)),
+     main = "Marginal p-values  —  Block 20 (rho^2 = 0.9)",
+     ylim = c(0, max(-log10(pval_blk)) * 1.12))
+abline(h = -log10(5e-8), lty = 2, col = "red", lwd = 1.5)
+# Annotate lead and causal SNPs
+points(pos[l_focus[j_lead]]/1e6, -log10(pval_blk[j_lead]),
+       pch = 23, bg = "red", cex = 2.2, lwd = 1.5)
+causal_local &lt;- which(snps[l_focus] %in% snps[icausal])
+points(pos[l_focus[causal_local]]/1e6, -log10(pval_blk[causal_local]),
+       pch = 24, bg = "purple", cex = 1.6)
+legend("topright", legend = c("Lead SNP", "Causal SNPs", "r^2 with lead"),
+       pch = c(23,24,21), pt.bg = c("red","purple","orange"),
+       pt.cex = c(1.5,1.2,1.2), bty = "n", cex = 0.85)
+
+## Panel 2: Conditional p-values
+# Handle -log10(0) = Inf
+safe_logp &lt;- pmin(-log10(pval_cond), 50)
+
+plot(pos[l_focus]/1e6, safe_logp,
+     pch = 21, bg = ld_pal[ld_col_idx], cex = 1.3,
+     xlab = "Genomic Position (Mb)",
+     ylab = expression(-log[10](p[cond])),
+     main = "Conditional p-values (conditioning on lead SNP)  —  Block 20",
+     ylim = c(0, max(safe_logp, na.rm = TRUE) * 1.12))
+abline(h = -log10(5e-8), lty = 2, col = "red", lwd = 1.5)
+points(pos[l_focus[causal_local]]/1e6, safe_logp[causal_local],
+       pch = 24, bg = "purple", cex = 1.6)
+legend("topright", legend = c("Causal SNPs"),
+       pch = 24, pt.bg = "purple", bty = "n", cex = 0.85)</code></pre>
+
+    <div class="question-block">
+      <strong>Question 1.</strong> Compare the marginal and conditional Manhattan plots for block 20.
+      <ol>
+        <li>How many SNPs pass \(p &lt; 5 \times 10^{-8}\) marginally vs conditionally?</li>
+        <li>For SNPs with high LD to the lead (\(r^2 > 0.8\)), what happens to their conditional p-values? Explain using the formula \(V_j^{(c)} = D_j(1 - r_{j,s}^2)\).</li>
+        <li>Do all causal SNPs become conditionally significant? If not, why not?</li>
+      </ol>
+    </div>
+
+    <div class="question-block">
+      <strong>Question 2 (Proof).</strong> Show mathematically that the conditional SE is always
+      at least as large as the marginal SE.
+      Use the fact that \(|\mathbf{r}_{j\mathcal{S}}^T \mathbf{R}_{\mathcal{S}\mathcal{S}}^{-1} \mathbf{r}_{j\mathcal{S}}| \leq 1\)
+      (the Cauchy-Schwarz inequality applied to the LD matrix).
+    </div>
+
+    <h3 id="multi-cond">Step 3. Multi-SNP conditioning — the <code>multi_cond()</code> function</h3>
+
+    <p>Now implement the full COJO formula for conditioning on a set \(\mathcal{S}\) of any size.
+    See the Theory document Section 3.3 for the derivation.</p>
+
+    <pre><code class="r">## multi_cond(): compute conditional summary stats given selected set S
+##
+## Arguments:
+##   beta_blk  : marginal effect estimates (length m vector)
+##   se_blk    : marginal standard errors  (length m vector)
+##   R_blk     : LD correlation matrix     (m x m)
+##   D_blk     : D_j = n * Var(x_j)       (length m vector)
+##   sigma2_e  : residual variance estimate (scalar)
+##   S         : indices of selected SNPs in the block (integer vector)
+##
+## Returns: list with beta_c, se_c, pval_c, V_c
+##
+multi_cond &lt;- function(beta_blk, se_blk, R_blk, D_blk, sigma2_e, S) {
+  p   &lt;- length(beta_blk)
+  if (length(S) == 0) {
+    # No conditioning: return marginal statistics
+    return(list(beta_c = beta_blk, se_c = se_blk,
+                pval_c = 2*pnorm(-abs(beta_blk/se_blk)),
+                V_c = D_blk))
+  }
+
+  # Partition LD matrix
+  R_jS  &lt;- R_blk[, S, drop = FALSE]   # p x |S|  (all SNPs vs selected)
+  R_SS  &lt;- R_blk[S, S, drop = FALSE]  # |S| x |S| (selected vs selected)
+  D_S   &lt;- D_blk[S]                   # D values of selected SNPs
+  D_j   &lt;- D_blk                      # D values of all SNPs
+
+  # ── Conditional variance (Schur complement) ──
+  # V^(c)_j = D_j * (1 - r_jS^T R_SS^{-1} r_jS)
+  # Efficient: solve(R_SS, t(R_jS)) gives R_SS^{-1} * R_jS^T (|S| x p)
+  R_SS_inv_R_jS &lt;- solve(R_SS, t(R_jS))   # |S| x p
+  quad_form     &lt;- colSums(R_jS * t(R_SS_inv_R_jS))  # r_jS^T R_SS^{-1} r_jS  (length p)
+  V_c           &lt;- D_j * pmax(0, 1 - quad_form)       # clip at 0 for numerical stability
+
+  # ── Conditional effect estimate ──
+  # beta_c_j = beta_j - r_jS^T R_SS^{-1} D_S^{1/2} D_j^{-1/2} beta_S
+  # = beta_j - (D_j^{-1/2}) * r_jS^T * R_SS^{-1} * (D_S^{1/2} * beta_S)
+  weighted_beta_S  &lt;- sqrt(D_S) * beta_blk[S]         # D_S^{1/2} beta_S  (length |S|)
+  adjustment       &lt;- R_SS_inv_R_jS                    # |S| x p
+  # sum_s: for each j, sum over s of adjustment[s,j] * weighted_beta_S[s]
+  correction       &lt;- c(t(adjustment) %*% weighted_beta_S) / sqrt(D_j)  # length p
+  beta_c           &lt;- beta_blk - correction
+
+  # ── Conditional SE and p-value ──
+  se_c   &lt;- sqrt(sigma2_e / pmax(V_c, 1e-10))   # clip denominator
+  z_c    &lt;- beta_c / se_c
+  pval_c &lt;- 2 * pnorm(-abs(z_c))
+
+  return(list(beta_c = beta_c, se_c = se_c, pval_c = pval_c, V_c = V_c))
+}
+
+## ── Test: condition on top 2 SNPs ──
+top2_local &lt;- order(pval_blk)[1:2]
+res2 &lt;- multi_cond(beta_blk, se_blk, R_blk, D_blk,
+                   sigma2_e = var(Ygwas), S = top2_local)
+
+n_sig_after2 &lt;- sum(res2$pval_c &lt; 5e-8, na.rm = TRUE)
+cat(sprintf("SNPs significant after conditioning on top 2: %d\n", n_sig_after2))
+
+## ── Greedy stepwise: implement COJO-SLCT manually ──
+greedy_cojo &lt;- function(beta_blk, se_blk, R_blk, D_blk, sigma2_e, alpha = 5e-8) {
+  S      &lt;- integer(0)    # selected set
+  p      &lt;- length(beta_blk)
+  pval_c &lt;- 2 * pnorm(-abs(beta_blk/se_blk))   # start with marginal p-values
+
+  repeat {
+    # Find minimum conditional p-value outside S
+    candidates &lt;- setdiff(seq_len(p), S)
+    best_j     &lt;- candidates[which.min(pval_c[candidates])]
+    if (pval_c[best_j] >= alpha) break           # stop if none pass threshold
+
+    S &lt;- c(S, best_j)                            # add to selected set
+    # Recompute conditional p-values for all remaining SNPs
+    res    &lt;- multi_cond(beta_blk, se_blk, R_blk, D_blk, sigma2_e, S)
+    pval_c &lt;- res$pval_c
+    pval_c[S] &lt;- 1   # exclude selected SNPs from future consideration
+  }
+  return(S)
+}
+
+selected_local &lt;- greedy_cojo(beta_blk, se_blk, R_blk, D_blk, var(Ygwas))
+selected_global &lt;- l_focus[selected_local]
+
+cat(sprintf("\n=== Greedy COJO results for Block 20 ===\n"))
+cat(sprintf("SNPs selected: %d\n", length(selected_local)))
+cat(sprintf("True positive (causal): %d\n",  sum(snps[selected_global] %in% snps[icausal])))
+cat(sprintf("False positive: %d\n",           sum(!snps[selected_global] %in% snps[icausal])))</code></pre>
+
+    <div class="question-block">
+      <strong>Question 3.</strong> Run <code>greedy_cojo()</code> on block 20.
+      <ol>
+        <li>How many SNPs does it select? How many are true causal variants?</li>
+        <li>Repeat for blocks 1 (low LD, \(\rho^2=0.1\)) and 10 (medium LD, \(\rho^2=0.5\)).
+            How do results differ across LD levels?</li>
+        <li>For a block where a false positive is selected, plot the conditional p-values
+            at the step when the false positive was chosen. Does it look significant at that stage?</li>
+      </ol>
+    </div>
+
+
+
+
+    <!-- ══════════ PART IV ══════════ -->
+    <div class="adv-part-header" id="partIV">
+      <h2><i class="fas fa-exclamation-triangle"></i> Part IV: Impact of LD Reference Sample Size</h2>
+      <p>Quantifying how LD estimation error drives false positives</p>
+    </div>
+
+    <p>The COJO formula uses \(\hat{\mathbf{R}}\) from the reference panel instead of the
+    true \(\mathbf{R}\). Estimation error is \(O(1/\sqrt{N_{LD}})\).
+    Here we measure the practical impact by varying \(N_{LD}\).</p>
+
+    <pre><code class="r">## ── Sweep over N_LD values ──
+Nldref_values &lt;- c(5000, 2000, 1000, 500)
+ld_results    &lt;- data.frame()
+
+for (Nldref in Nldref_values) {
+  cat(sprintf("\n--- Simulating LD reference: N_LD = %d ---\n", Nldref))
+  simLDref(Nldref)
+
+  out_prefix &lt;- sprintf("test_NLD%d", Nldref)
+  system(paste0(gcta,
+    " --bfile ldRef --cojo-file GWAS.ma --chr 10 ",
+    "--cojo-slct --cojo-p 5e-8 --out ", out_prefix),
+    ignore.stdout = TRUE, ignore.stderr = TRUE)
+
+  jma_file &lt;- paste0(out_prefix, ".jma.cojo")
+  if (file.exists(jma_file) &amp;&amp; file.size(jma_file) > 0) {
+    res &lt;- read.table(jma_file, header = TRUE)
+    tp  &lt;- sum(res$SNP %in% snps[icausal])
+    fp  &lt;- sum(!res$SNP %in% snps[icausal])
+    ld_results &lt;- rbind(ld_results, data.frame(
+      N_LD  = Nldref,
+      n_sel = nrow(res),
+      TP    = tp,
+      FP    = fp,
+      Power = round(tp / length(icausal), 3),
+      FDR   = round(fp / max(nrow(res), 1), 3)
+    ))
+  } else {
+    cat("  No output produced\n")
+    ld_results &lt;- rbind(ld_results, data.frame(
+      N_LD=Nldref, n_sel=0, TP=0, FP=0, Power=0, FDR=NA))
+  }
+}
+
+cat("\n=== LD Reference Size vs COJO Performance ===\n")
+print(ld_results)
+
+## ── Plot FDR and Power vs N_LD ──
+par(mfrow = c(1,2))
+plot(ld_results$N_LD, ld_results$Power * 100,
+     type = "b", pch = 19, col = "#0D9488", lwd = 2,
+     xlab = "LD Reference Size (N_LD)", ylab = "Power (%)",
+     main = "Power vs N_LD", ylim = c(0,100))
+abline(h = 80, lty = 2, col = "grey50")
+plot(ld_results$N_LD, ld_results$FDR * 100,
+     type = "b", pch = 19, col = "#DC2626", lwd = 2,
+     xlab = "LD Reference Size (N_LD)", ylab = "FDR (%)",
+     main = "FDR vs N_LD", ylim = c(0, 50))
+abline(h = 5, lty = 2, col = "grey50")</code></pre>
+
+    <div class="question-block">
+      <strong>Question 5.</strong>
+      <ol>
+        <li>At what \(N_{LD}\) threshold does FDR exceed 5%? Does this match the theoretical
+            \(N_{LD} \geq 4{,}000\) recommendation?</li>
+        <li>Compare the LD matrix for block 20 estimated from \(N_{LD}=5{,}000\) vs \(N_{LD}=500\).
+            Compute the mean squared error: <code>mean((R_blk - R_hat)^2)</code>. How does this
+            relate to the \(O(1/N_{LD})\) theoretical bound?</li>
+        <li>High-LD vs low-LD blocks: repeat the analysis restricting to blocks 1 and 20 separately
+            using <code>--cojo-chr-start</code> / <code>--cojo-chr-end</code>. Which block is
+            more sensitive to \(N_{LD}\)? Explain using the Schur complement formula.</li>
+      </ol>
+    </div>
+
+
+
+
+    <!-- ══════════ PART V ══════════ -->
+    <div class="adv-part-header" id="partV">
+      <h2><i class="fas fa-filter"></i> Part V: Collinearity Threshold</h2>
+      <p>Using --cojo-collinear to control false positives when N_LD is small</p>
+    </div>
+
+    <p>The collinearity criterion removes candidates that share too much variance
+    with already-selected SNPs. See Theory document Section 4.2 for the mathematical definition.</p>
+
+    <pre><code class="r">## ── Use small LD ref to expose false positives ──
+simLDref(Nldref = 1000)
+
+# Without collinearity filter (GCTA default delta = 0.9)
+system(paste0(gcta,
+  " --bfile ldRef --cojo-file GWAS.ma --chr 10 ",
+  "--cojo-slct --cojo-p 5e-8 ",
+  "--out test_nocoll"))
+
+# With conservative collinearity filter (delta = 0.1)
+system(paste0(gcta,
+  " --bfile ldRef --cojo-file GWAS.ma --chr 10 ",
+  "--cojo-slct --cojo-p 5e-8 ",
+  "--cojo-collinear 0.1 ",
+  "--out test_coll01"))
+
+## ── Compare ──
+read_jma &lt;- function(prefix) {
+  f &lt;- paste0(prefix, ".jma.cojo")
+  if (file.exists(f) &amp;&amp; file.size(f)>0) read.table(f, header=TRUE) else data.frame()
+}
+res_nocoll &lt;- read_jma("test_nocoll")
+res_coll   &lt;- read_jma("test_coll01")
+
+coll_compare &lt;- data.frame(
+  Setting = c("Default (delta=0.9)", "Strict (delta=0.1)"),
+  n_sel   = c(nrow(res_nocoll), nrow(res_coll)),
+  TP      = c(sum(res_nocoll$SNP %in% snps[icausal]),
+              sum(res_coll$SNP   %in% snps[icausal])),
+  FP      = c(sum(!res_nocoll$SNP %in% snps[icausal]),
+              sum(!res_coll$SNP   %in% snps[icausal])),
+  Power   = c(mean(res_nocoll$SNP %in% snps[icausal]),
+              mean(res_coll$SNP   %in% snps[icausal])),
+  FDR     = c(mean(!res_nocoll$SNP %in% snps[icausal]),
+              mean(!res_coll$SNP   %in% snps[icausal]))
+)
+print(coll_compare)
+
+## ── Manual collinearity values for block 20 ──
+coll_vals &lt;- 1 - R_blk[, j_lead]^2   # Schur complement (single selected SNP case)
+
+hist(coll_vals, breaks = 20, col = "#0D9488", border = "white",
+     xlab = expression(1 - r^2 ~ "with lead SNP"),
+     ylab = "Number of SNPs",
+     main = "Collinearity values — Block 20")
+abline(v = 0.1, col = "red",    lty = 2, lwd = 2)
+abline(v = 0.9, col = "orange", lty = 2, lwd = 2)
+legend("topleft", legend = c("delta=0.1","delta=0.9"),
+       col = c("red","orange"), lty = 2, lwd = 2, bty = "n")
+cat(sprintf("Removed at delta=0.1: %d / %d\n", sum(coll_vals<0.1), length(coll_vals)))
+cat(sprintf("Removed at delta=0.9: %d / %d\n", sum(coll_vals<0.9), length(coll_vals)))</code></pre>
+
+    <div class="question-block">
+      <strong>Question 6.</strong>
+      <ol>
+        <li>Does <code>--cojo-collinear 0.1</code> improve FDR, and at what cost to power?</li>
+        <li>Sweep over \(\delta \in \{0.01, 0.05, 0.1, 0.3, 0.5, 0.9\}\) and plot FDR and Power vs \(\delta\).
+            At what value of \(\delta\) is the F1 score
+            \(= 2 \cdot \text{Precision} \cdot \text{Recall} / (\text{Precision}+\text{Recall})\) maximised?</li>
+        <li>Is the optimal \(\delta\) the same for blocks with different LD levels?
+            Test on block 1 (\(\rho^2=0.1\)) and block 20 (\(\rho^2=0.9\)).</li>
+      </ol>
+    </div>
+
+
+
+
+    <!-- ══════════ PART VI ══════════ -->
+    <div class="adv-part-header" id="partVI">
+      <h2><i class="fas fa-chart-line"></i> Part VI: Effect Size, Heritability &amp; Power</h2>
+      <p>Connecting genetic architecture parameters to detection probability</p>
+    </div>
+
+    <p>Using the NCP formula from the Theory document (Section 5):</p>
+    <div class="math-box">
+      <div class="math-title">Expected Power Formula (Recap)</div>
+      $$\lambda_j^{(c)} = |\beta^*| \sqrt{\frac{n \cdot 2f_j(1-f_j) \cdot (1 - r^2_{j\mathcal{S}})}{\sigma^2_e}},
+        \qquad \text{Power} \approx \Phi(\lambda_j^{(c)} - 5.45)$$
+      <p style="margin-bottom:0">For a SNP with MAF=0.5, no LD to selected set (\(r^2=0\)),
+      and standardised phenotype (\(\sigma^2_e = 1 - q_2 \approx 1\)):
+      \(\lambda = |\beta^*|\sqrt{n/2}\). To achieve 80% power (\(\Phi^{-1}(0.8)=0.84\)):
+      \(\lambda \geq 5.45 + 0.84 = 6.29\), so \(|\beta^*| \geq 6.29\sqrt{2/n} \approx 8.9/\sqrt{n}\).</p>
+    </div>
+
+    <pre><code class="r">## ── Sweep over q2 values ──
+q2_values &lt;- c(0.005, 0.01, 0.02, 0.03, 0.05)
+power_results &lt;- data.frame()
+
+for (q2 in q2_values) {
+  cat(sprintf("\n--- q2 = %.3f ---\n", q2))
+
+  # Resimulate effect sizes and phenotype
+  b_new     &lt;- rnorm(n = mc, mean = 0, sd = sqrt(q2/mc))
+  g_new     &lt;- sqrt(2) * c((Xgwas[, icausal] - 1) %*% b_new)
+  e_new     &lt;- rnorm(n = Ngwas, mean = 0, sd = sqrt(1 - q2))
+  Ygwas_new &lt;- g_new + e_new
+
+  # Rerun marginal GWAS
+  beta_new &lt;- cov(Xgwas, Ygwas_new) / var_x
+  se_new   &lt;- sqrt((var(Ygwas_new) - beta_new^2*var_x) / ((Ngwas-2)*var_x))
+  pval_new &lt;- 2 * pt(abs(beta_new/se_new), df = Ngwas-2, lower.tail = FALSE)
+
+  # Write new .ma file
+  gwas_new &lt;- cbind.data.frame(SNP=snps, A1=a1a2[,1], A2=a1a2[,2],
+                                Freq=colMeans(Xgwas)/2,
+                                beta=beta_new, se=se_new, P=pval_new, N=Ngwas)
+  write.table(gwas_new, "GWAS.ma", quote=FALSE, row.names=FALSE, sep="\t")
+  simLDref(5000)   # reuse N_LD=5000
+
+  out &lt;- sprintf("test_q2_%s", gsub("\\.", "", q2))
+  system(paste0(gcta, " --bfile ldRef --cojo-file GWAS.ma --chr 10 ",
+                "--cojo-slct --cojo-p 5e-8 --out ", out),
+         ignore.stdout=TRUE, ignore.stderr=TRUE)
+
+  jma_file &lt;- paste0(out, ".jma.cojo")
+  if (file.exists(jma_file) &amp;&amp; file.size(jma_file)>0) {
+    res &lt;- read.table(jma_file, header=TRUE)
+    tp  &lt;- sum(res$SNP %in% snps[icausal])
+    power_results &lt;- rbind(power_results, data.frame(
+      q2           = q2,
+      h2_per_causal = q2/mc,
+      median_beta  = round(median(abs(b_new)), 5),
+      n_sel        = nrow(res),
+      Power        = round(tp/length(icausal), 3),
+      FDR          = round(mean(!res$SNP %in% snps[icausal]), 3)
+    ))
+  }
+}
+
+print(power_results)
+
+## ── Theoretical power calculation ──
+# Assume MAF=0.5, no LD penalty (r^2=0), sigma2_e~1
+z_thresh &lt;- qnorm(1 - 5e-8/2)   # ~5.45
+theoretical_power &lt;- sapply(power_results$h2_per_causal, function(h2) {
+  # beta_rms = sqrt(2 * h2 / Var(x)) with Var(x) = 2*0.5*0.5 = 0.5
+  beta_rms &lt;- sqrt(2 * h2)
+  lambda   &lt;- beta_rms * sqrt(Ngwas * 0.5)   # NCP for MAF=0.5
+  pnorm(lambda - z_thresh)
+})
+power_results$theoretical &lt;- round(theoretical_power, 3)
+cat("\nTheoretical vs empirical power:\n")
+print(power_results[, c("q2","Power","theoretical")])
+
+## ── Power curve ──
+plot(power_results$h2_per_causal * 1e4, power_results$Power * 100,
+     type = "b", pch = 19, col = "#0D9488", lwd = 2,
+     xlab = expression(paste("Variance per causal variant (", h^2, " x 10", ""^4, ")")),
+     ylab = "Power (%)", main = "COJO Power vs Variance Explained (N=50,000, N_LD=5,000)",
+     ylim = c(0,100))
+lines(power_results$h2_per_causal * 1e4, power_results$theoretical * 100,
+      lty = 2, col = "#7C3AED", lwd = 2)
+abline(h = 80, lty = 2, col = "grey60")
+legend("bottomright", legend = c("Empirical power","Theoretical power","80% target"),
+       col = c("#0D9488","#7C3AED","grey60"), lty = c(1,2,2), lwd=2, bty="n")</code></pre>
+
+    <div class="question-block">
+      <strong>Question 7.</strong>
+      <ol>
+        <li>At what value of \(q_2\) does COJO achieve 80% power with \(N=50{,}000\)?</li>
+        <li>Use the NCP formula to predict the minimum sample size needed to achieve 80% power
+            for \(q_2 = 0.01\), \(\text{MAF}=0.5\). Check your prediction by running COJO with
+            \(N=10{,}000\) and \(N=100{,}000\).</li>
+        <li>Compare theoretical and empirical power. What drives the discrepancy?
+            (Hint: consider LD between causal variants and the fact that not all causal
+            variants have MAF exactly 0.5.)</li>
+      </ol>
+    </div>
+
+    <div class="question-block">
+      <strong>Question 8 (Extension).</strong> Combine Parts IV and VI: run the full \(N_{LD}\)
+      sweep from Part IV with \(q_2 = 0.03\) instead of \(q_2 = 0.01\).
+      Does larger effect size mitigate LD reference mismatch?
+      Plot FDR vs \(N_{LD}\) for both \(q_2\) values on the same graph.
+    </div>
+
+
+
+
+    <h2 id="adv-session"><i class="fas fa-info-circle"></i> Session Information</h2>
+    <pre><code class="r">sessionInfo()</code></pre>
+    <pre style="font-size:0.75rem; border-left:4px solid #6B7280; background:#1a2535"><code>R version 4.3.0 (2023-04-21)
+Platform: aarch64-apple-darwin20 (64-bit)
+Running under: macOS 14.7.4
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+other attached packages:
+[1] MASS_7.3-58.4</code></pre>
+
+    <hr/>
+    <footer>
+      <p>
+        <strong>SISG26 — Meta-Analysis in Statistical Genetics</strong> &nbsp;|&nbsp;
+        Dr. Moeen Riaz &nbsp;|&nbsp;
+        <em>Slides modified from Dr. Loic Yengo previous SISG course</em>
+      </p>
+      <p>
+        <a href="https://github.com/moeenriaz2/SISG26" target="_blank">
+          <i class="fab fa-github"></i> moeenriaz2/SISG26</a>
+        &nbsp;|&nbsp;
+        <a href="https://joellembatchou.github.io/SISG2025_Association_Mapping/" target="_blank">Original SISG2025 QG3</a>
+        &nbsp;|&nbsp;
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>
+      </p>
+      <p style="font-size:0.78rem">
+        Yang J et al. Conditional and joint multiple-SNP analysis of GWAS summary statistics. <em>Nat Genet</em> 2012 &nbsp;|&nbsp;
+        Yengo L et al. Saturated map for human height. <em>Nature</em> 2022 &nbsp;|&nbsp;
+        Wang G et al. SuSiE. <em>JRSS-B</em> 2020
+      </p>
+    </footer>
+  </div><!-- /col -->
+</div><!-- /row -->
+</div><!-- /container -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

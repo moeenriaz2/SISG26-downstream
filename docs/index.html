@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SISG26 — Module QG3 · Analyses Downstream of GWAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+<style>
+:root {
+  --navy:   #0B1D2E;
+  --teal:   #0D9488;
+  --tealLt: #CCFBF1;
+  --sky:    #0EA5E9;
+  --skyLt:  #E0F2FE;
+  --purple: #7C3AED;
+  --purpLt: #EDE9FE;
+  --amber:  #D97706;
+  --ambrLt: #FEF3C7;
+  --white:  #FFFFFF;
+  --offwhite: #F8FAFC;
+  --border: #E2E8F0;
+  --muted:  #64748B;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding: 5rem 2rem 4rem;
+  overflow: hidden;
+}
+
+/* Animated grid background */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(13,148,136,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(13,148,136,.07) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 20s linear infinite;
+}
+@keyframes gridDrift { 0%{transform:translate(0,0)} 100%{transform:translate(60px,60px)} }
+
+/* Radial glow blobs */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(13,148,136,.18) 0%, transparent 65%);
+  animation: blobPulse 8s ease-in-out infinite alternate;
+}
+@keyframes blobPulse { 0%{transform:scale(1) translate(0,0)} 100%{transform:scale(1.15) translate(-40px,40px)} }
+
+.blob2 {
+  position: absolute;
+  bottom: -150px; left: -150px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(14,165,233,.12) 0%, transparent 65%);
+  animation: blobPulse 11s ease-in-out infinite alternate-reverse;
+}
+
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.sisg-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: rgba(13,148,136,.15);
+  border: 1px solid rgba(13,148,136,.4);
+  border-radius: 40px;
+  padding: .35rem 1rem;
+  font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: #6EE7E0;
+  margin-bottom: 1.8rem;
+  animation: fadeDown .8s ease both;
+}
+.sisg-badge .dot { width: 7px; height: 7px; background: var(--teal); border-radius: 50%; animation: pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.5)} }
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 6vw, 5.2rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin-bottom: 1.5rem;
+  animation: fadeDown .8s .1s ease both;
+}
+.hero-title .accent { color: var(--teal); font-style: italic; }
+
+.hero-sub {
+  font-size: 1.1rem; font-weight: 300; color: #94A3B8; line-height: 1.7;
+  max-width: 620px;
+  margin-bottom: 2.4rem;
+  animation: fadeDown .8s .2s ease both;
+}
+
+.hero-cta {
+  display: flex; flex-wrap: wrap; gap: .9rem;
+  animation: fadeDown .8s .3s ease both;
+}
+
+.btn-primary-hero {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--teal);
+  color: #fff; font-weight: 600; font-size: .9rem;
+  padding: .72rem 1.5rem; border-radius: 8px;
+  text-decoration: none;
+  transition: all .2s;
+  box-shadow: 0 4px 20px rgba(13,148,136,.35);
+}
+.btn-primary-hero:hover { background: #0F766E; color: #fff; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,148,136,.45); text-decoration: none; }
+
+.btn-ghost-hero {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #CBD5E1; font-size: .9rem; font-weight: 500;
+  padding: .72rem 1.5rem; border-radius: 8px;
+  text-decoration: none;
+  transition: all .2s;
+}
+.btn-ghost-hero:hover { background: rgba(255,255,255,.12); color: #fff; text-decoration: none; }
+
+/* Floating stat cards */
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  margin-top: 3.5rem;
+  animation: fadeUp .8s .4s ease both;
+}
+.stat-card {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  padding: .8rem 1.3rem;
+}
+.stat-card .sv { font-family: 'DM Mono', monospace; font-size: 1.55rem; font-weight: 500; color: var(--teal); line-height: 1; }
+.stat-card .sl { font-size: .75rem; color: #64748B; margin-top: .2rem; text-transform: uppercase; letter-spacing: .06em; }
+
+/* ── NAV ── */
+.topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .9rem 2rem;
+  background: rgba(11,29,46,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.nav-brand { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #fff; text-decoration: none; }
+.nav-brand span { color: var(--teal); }
+.nav-links { display: flex; align-items: center; gap: 1.5rem; }
+.nav-links a { color: #94A3B8; font-size: .85rem; font-weight: 500; text-decoration: none; transition: color .15s; }
+.nav-links a:hover { color: var(--teal); }
+.nav-gh {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  padding: .38rem .9rem; border-radius: 20px; font-size: .82rem; color: #CBD5E1;
+  text-decoration: none; transition: all .15s;
+}
+.nav-gh:hover { background: rgba(255,255,255,.14); color: #fff; text-decoration: none; }
+
+/* ── SECTION BASE ── */
+section { padding: 6rem 2rem; }
+.section-inner { max-width: 1080px; margin: 0 auto; }
+.section-label {
+  font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: .75rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  line-height: 1.2; margin-bottom: 1.2rem;
+}
+.section-desc { color: #94A3B8; font-size: 1rem; line-height: 1.72; max-width: 580px; }
+
+/* ── MATERIALS SECTION ── */
+.materials-section { background: #0D1B2A; }
+
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 3rem;
+}
+.part-block {
+  background: #0D1B2A;
+  padding: 2.2rem 1.8rem;
+  position: relative;
+}
+.part-block::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.part-block.p1::before { background: var(--teal); }
+.part-block.p2::before { background: var(--sky); }
+.part-block.p3::before { background: var(--purple); }
+
+.part-num {
+  font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: .6rem;
+}
+.part-block.p1 .part-num { color: var(--teal); }
+.part-block.p2 .part-num { color: var(--sky); }
+.part-block.p3 .part-num { color: var(--purple); }
+
+.part-block h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: .7rem; }
+.part-block p { color: #64748B; font-size: .88rem; line-height: 1.65; margin-bottom: 1.2rem; }
+.part-topics { list-style: none; }
+.part-topics li {
+  font-size: .82rem; color: #94A3B8;
+  padding: .28rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  display: flex; align-items: center; gap: .5rem;
+}
+.part-topics li:last-child { border-bottom: none; }
+.part-topics li::before { content: '→'; font-size: .75rem; opacity: .5; }
+
+/* ── DOCUMENTS GRID ── */
+.docs-section { background: var(--navy); }
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.2rem;
+  margin-top: 2.8rem;
+}
+
+.doc-card {
+  background: linear-gradient(145deg, #0D1B2A, #0A1520);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: 1.7rem;
+  text-decoration: none;
+  display: flex; flex-direction: column;
+  transition: all .22s;
+  position: relative;
+  overflow: hidden;
+}
+.doc-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  opacity: 0; transition: opacity .22s;
+}
+.doc-card.tc::after { background: linear-gradient(90deg, var(--teal), #6EE7E0); }
+.doc-card.sc::after { background: linear-gradient(90deg, var(--sky), #7DD3FC); }
+.doc-card.pc::after { background: linear-gradient(90deg, var(--purple), #C4B5FD); }
+.doc-card.ac::after { background: linear-gradient(90deg, var(--amber), #FCD34D); }
+.doc-card.lc::after { background: linear-gradient(90deg, #E11D48, #F97316); }
+.doc-card.dl::after { background: linear-gradient(90deg, #64748B, #94A3B8); }
+
+.doc-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,.15);
+  box-shadow: 0 16px 48px rgba(0,0,0,.4);
+  text-decoration: none;
+}
+.doc-card:hover::after { opacity: 1; }
+
+.doc-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; margin-bottom: 1.1rem;
+  flex-shrink: 0;
+}
+.doc-card.tc .doc-icon { background: rgba(13,148,136,.15); color: var(--teal); }
+.doc-card.sc .doc-icon { background: rgba(14,165,233,.15); color: var(--sky); }
+.doc-card.pc .doc-icon { background: rgba(124,58,237,.15); color: var(--purple); }
+.doc-card.ac .doc-icon { background: rgba(217,119,6,.15); color: var(--amber); }
+.doc-card.lc .doc-icon { background: rgba(225,29,72,.12); color: #FB7185; }
+.doc-card.dl .doc-icon { background: rgba(100,116,139,.15); color: #94A3B8; }
+
+.doc-type {
+  font-size: .67rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: .35rem;
+}
+.doc-card.tc .doc-type { color: var(--teal); }
+.doc-card.sc .doc-type { color: var(--sky); }
+.doc-card.pc .doc-type { color: var(--purple); }
+.doc-card.ac .doc-type { color: var(--amber); }
+.doc-card.lc .doc-type { color: #FB7185; }
+.doc-card.dl .doc-type { color: #64748B; }
+
+.doc-card h3 { font-size: 1rem; font-weight: 600; color: #E2E8F0; margin-bottom: .5rem; line-height: 1.3; }
+.doc-card p  { font-size: .82rem; color: #64748B; line-height: 1.6; flex: 1; margin-bottom: 1.1rem; }
+
+.doc-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }
+.doc-tag {
+  font-size: .68rem; font-weight: 600; padding: 2px 8px; border-radius: 10px;
+  background: rgba(255,255,255,.06); color: #94A3B8;
+}
+
+.doc-link-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: .8rem; border-top: 1px solid rgba(255,255,255,.06);
+  font-size: .8rem; font-weight: 600;
+}
+.doc-card.tc .doc-link-row { color: var(--teal); }
+.doc-card.sc .doc-link-row { color: var(--sky); }
+.doc-card.pc .doc-link-row { color: var(--purple); }
+.doc-card.ac .doc-link-row { color: var(--amber); }
+.doc-card.lc .doc-link-row { color: #FB7185; }
+.doc-card.dl .doc-link-row { color: #64748B; }
+
+/* ── SETUP SECTION ── */
+.setup-section { background: #0A1520; }
+
+.setup-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem;
+  margin-top: 3rem; align-items: start;
+}
+
+.steps-list { counter-reset: steps; }
+.step {
+  display: flex; gap: 1rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(13,148,136,.15); border: 1.5px solid rgba(13,148,136,.4);
+  color: var(--teal); font-family: 'DM Mono', monospace; font-size: .82rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-content h4 { font-size: .95rem; font-weight: 600; color: #E2E8F0; margin-bottom: .35rem; }
+.step-content p { font-size: .83rem; color: #64748B; line-height: 1.6; margin-bottom: 0; }
+.step-content a { color: var(--teal); text-decoration: none; }
+.step-content a:hover { text-decoration: underline; }
+
+.code-panel {
+  background: #061018;
+  border: 1px solid rgba(13,148,136,.25);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.code-panel-header {
+  background: rgba(13,148,136,.1);
+  border-bottom: 1px solid rgba(13,148,136,.2);
+  padding: .7rem 1.2rem;
+  display: flex; align-items: center; gap: .5rem;
+  font-family: 'DM Mono', monospace; font-size: .75rem; color: #6EE7E0;
+}
+.code-panel-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+.cp-red { background: #FF5F57; } .cp-yellow { background: #FFBD2E; } .cp-green { background: #28C840; }
+.code-panel pre {
+  margin: 0; padding: 1.3rem 1.4rem;
+  font-family: 'DM Mono', monospace; font-size: .82rem; line-height: 1.7;
+  color: #A8D8F0; overflow-x: auto;
+}
+.code-panel pre .c  { color: #4B6B7D; }
+.code-panel pre .k  { color: #C4B5FD; }
+.code-panel pre .s  { color: #86EFAC; }
+.code-panel pre .n  { color: #FCD34D; }
+
+/* ── CREDITS SECTION ── */
+.credits-section {
+  background: linear-gradient(180deg, #0A1520, var(--navy));
+  padding: 5rem 2rem;
+}
+.credits-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+  margin-top: 2.5rem;
+}
+.credit-group h4 {
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 1rem;
+}
+.credit-item {
+  display: flex; align-items: flex-start; gap: .9rem;
+  padding: .85rem 0; border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.credit-item:last-child { border-bottom: none; }
+.credit-avatar {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem;
+}
+.credit-avatar.teal { background: rgba(13,148,136,.2); }
+.credit-avatar.sky  { background: rgba(14,165,233,.2); }
+.credit-avatar.purple { background: rgba(124,58,237,.2); }
+.credit-avatar.amber { background: rgba(217,119,6,.2); }
+.credit-name { font-size: .92rem; font-weight: 600; color: #E2E8F0; }
+.credit-role { font-size: .78rem; color: #64748B; margin-top: .15rem; }
+
+/* ── FOOTER ── */
+footer {
+  background: #060F18;
+  border-top: 1px solid rgba(255,255,255,.06);
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+.footer-inner { max-width: 800px; margin: 0 auto; }
+.footer-brand { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: #fff; margin-bottom: .5rem; }
+.footer-brand span { color: var(--teal); }
+.footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+.footer-links a { color: #475569; font-size: .83rem; text-decoration: none; transition: color .15s; }
+.footer-links a:hover { color: var(--teal); }
+.footer-copy { font-size: .75rem; color: #1E3A52; margin-top: 1.2rem; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .parts-grid { grid-template-columns: 1fr; }
+  .setup-grid { grid-template-columns: 1fr; }
+  .credits-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+@media (max-width: 600px) {
+  .hero { padding: 5rem 1.2rem 3rem; }
+  section { padding: 4rem 1.2rem; }
+  .docs-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav class="topnav">
+  <a class="nav-brand" href="#">SISG<span>26</span></a>
+  <div class="nav-links">
+    <a href="#materials">Materials</a>
+    <a href="#documents">Documents</a>
+    <a href="#setup">Setup</a>
+    <a href="#credits">Credits</a>
+  </div>
+  <a class="nav-gh" href="https://github.com/moeenriaz2/SISG26" target="_blank">
+    <i class="fab fa-github"></i> GitHub
+  </a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="blob2"></div>
+  <div class="hero-inner">
+    <div class="sisg-badge">
+      <span class="dot"></span>
+      Bruce Weir · Summer Institute in Statistical Genetics · Module QG3
+    </div>
+
+    <h1 class="hero-title">
+      Analyses<br/>
+      <span class="accent">Downstream</span><br/>
+      of GWAS
+    </h1>
+
+    <p class="hero-sub">
+      From association to biology — a graduate-level module covering
+      single-variant resolution, gene identification via MR &amp; colocalization,
+      and pathway enrichment using LD score regression.
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn-primary-hero" href="#documents">
+        <i class="fas fa-book-open"></i> Browse Materials
+      </a>
+      <a class="btn-ghost-hero" href="https://github.com/moeenriaz2/SISG26" target="_blank">
+        <i class="fab fa-github"></i> View on GitHub
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="sv">3</div>
+        <div class="sl">Module Parts</div>
+      </div>
+      <div class="stat-card">
+        <div class="sv">28</div>
+        <div class="sl">Lecture Slides</div>
+      </div>
+      <div class="stat-card">
+        <div class="sv">8</div>
+        <div class="sl">R Exercises</div>
+      </div>
+      <div class="stat-card">
+        <div class="sv">9</div>
+        <div class="sl">Methods Covered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MATERIALS ─── -->
+<section class="materials-section" id="materials">
+  <div class="section-inner">
+    <p class="section-label">Module Structure</p>
+    <h2 class="section-title reveal">Three Parts, One Pipeline</h2>
+    <p class="section-desc reveal">Each part narrows the resolution — from counting independent GWAS signals, to identifying causal genes, to understanding the broader biological system.</p>
+
+    <div class="parts-grid reveal">
+      <div class="part-block p1">
+        <div class="part-num">Part 1</div>
+        <h3>Single-Variant Resolution</h3>
+        <p>How many truly independent signals exist? Which specific variant is most likely causal?</p>
+        <ul class="part-topics">
+          <li>LD &amp; the counting problem</li>
+          <li>Clumping (PLINK)</li>
+          <li>COJO mathematics &amp; GCTA commands</li>
+          <li>LD reference mismatch &amp; DENTIST</li>
+          <li>Bayesian fine-mapping: SuSiE &amp; FINEMAP</li>
+          <li>Real example: Yengo 2022 height GWAS</li>
+        </ul>
+      </div>
+      <div class="part-block p2">
+        <div class="part-num">Part 2</div>
+        <h3>Single-Gene Resolution</h3>
+        <p>Which gene does each GWAS signal act through? And through which molecular mechanism?</p>
+        <ul class="part-topics">
+          <li>Positional mapping &amp; MAGMA</li>
+          <li>FTO / IRX3 cautionary tale</li>
+          <li>Mendelian Randomization &amp; SMR</li>
+          <li>HEIDI test for pleiotropy</li>
+          <li>Colocalization: H0–H4 framework</li>
+          <li>SuSiE-coloc for multi-signal loci</li>
+        </ul>
+      </div>
+      <div class="part-block p3">
+        <div class="part-num">Part 3</div>
+        <h3>Pathway Enrichment</h3>
+        <p>Which biological systems and tissues carry the heritability for this trait?</p>
+        <ul class="part-topics">
+          <li>GO &amp; KEGG databases</li>
+          <li>Over-Representation Analysis (ORA)</li>
+          <li>Gene Set Enrichment Analysis (GSEA)</li>
+          <li>LD Score Regression theory</li>
+          <li>Partitioned heritability (S-LDSC)</li>
+          <li>Real example: SCZ tissue enrichment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── DOCUMENTS ─── -->
+<section class="docs-section" id="documents">
+  <div class="section-inner">
+    <p class="section-label">All Files</p>
+    <h2 class="section-title reveal">Module Documents</h2>
+    <p class="section-desc reveal">Everything you need — lecture slides, practicals, theory notes, and instructor resources — all in one place.</p>
+
+    <div class="docs-grid">
+
+      <!-- Lecture Deck -->
+      <a class="doc-card tc" href="GWAS_Downstream_v3.pptx">
+        <div class="doc-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div class="doc-type">Lecture Deck</div>
+        <h3>Analyses Downstream of GWAS — v3</h3>
+        <p>28-slide graduate module deck. Navy/teal/sky/purple palette. LocusZoom figures, SMR forest plots, colocalization charts, LDSC diagrams. Real examples: Yengo 2022, DIAMANTE T2D, MDD SMR, CRP/IL6R, SCZ S-LDSC.</p>
+        <div class="doc-tags">
+          <span class="doc-tag">PPTX</span>
+          <span class="doc-tag">28 slides</span>
+          <span class="doc-tag">All 3 parts</span>
+        </div>
+        <div class="doc-link-row">
+          Download Deck <i class="fas fa-download"></i>
+        </div>
+      </a>
+
+      <!-- COJO Theory -->
+      <a class="doc-card tc" href="cojo_theory.html">
+        <div class="doc-icon"><i class="fas fa-square-root-alt"></i></div>
+        <div class="doc-type">Theory Document</div>
+        <h3>COJO Theory: Formula Deep-Dive</h3>
+        <p>Complete mathematical derivation of the COJO conditional estimator from OLS first principles. Covers: Frisch-Waugh-Lovell theorem, Schur complement, VIF, NCP and power formula. 6 sections, MathJax equations throughout.</p>
+        <div class="doc-tags">
+          <span class="doc-tag">HTML</span>
+          <span class="doc-tag">MathJax</span>
+          <span class="doc-tag">6 sections</span>
+        </div>
+        <div class="doc-link-row">
+          Open Document <i class="fas fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- Practical Main -->
+      <a class="doc-card sc" href="cojo_practical_main.html">
+        <div class="doc-icon"><i class="fas fa-terminal"></i></div>
+        <div class="doc-type">R Practical — Main</div>
+        <h3>COJO Practical: Main Exercise</h3>
+        <p>Parts I &amp; III. Simulate 2,000-SNP chromosome with 20 LD blocks and 100 known causal variants. Run GCTA-COJO, interpret all three output files (.jma, .cma, .ldr), and visualise marginal vs conditional Manhattan plots.</p>
+        <div class="doc-tags">
+          <span class="doc-tag">R Code</span>
+          <span class="doc-tag">GCTA</span>
+          <span class="doc-tag">PLINK</span>
+          <span class="doc-tag">1 question</span>
+        </div>
+        <div class="doc-link-row">
+          Open Practical <i class="fas fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- Practical Advanced -->
+      <a class="doc-card pc" href="cojo_practical_advanced.html">
+        <div class="doc-icon"><i class="fas fa-flask"></i></div>
+        <div class="doc-type">R Practical — Advanced</div>
+        <h3>COJO Practical: Advanced Topics</h3>
+        <p>Parts II, IV, V, VI. Implement COJO by hand in R using multi_cond() and greedy_cojo(). Sweep N_LD to quantify LD mismatch. Tune --cojo-collinear threshold. Power analysis via NCP formula.</p>
+        <div class="doc-tags">
+          <span class="doc-tag">R Code</span>
+          <span class="doc-tag">8 questions</span>
+          <span class="doc-tag">Purple headers</span>
+        </div>
+        <div class="doc-link-row">
+          Open Practical <i class="fas fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- Lecture Notes -->
+      <a class="doc-card lc" href="lecture_notes_GWAS_downstream.html">
+        <div class="doc-icon"><i class="fas fa-clipboard-list"></i></div>
+        <div class="doc-type">Instructor Resource</div>
+        <h3>Lecture Notes — All Slides</h3>
+        <p>Slide-by-slide instructor notes for both the V3 deck (28 slides) and the MPE original deck (58 slides). What to say, talking points, formulas to derive, student questions with expected answers, and key pitfalls.</p>
+        <div class="doc-tags">
+          <span class="doc-tag">Instructor</span>
+          <span class="doc-tag">86 entries</span>
+          <span class="doc-tag">Both decks</span>
+        </div>
+        <div class="doc-link-row">
+          Open Notes <i class="fas fa-arrow-right"></i>
+        </div>
+      </a>
+
+      <!-- GitHub -->
+      <a class="doc-card dl" href="https://github.com/moeenriaz2/SISG26" target="_blank">
+        <div class="doc-icon"><i class="fab fa-github"></i></div>
+        <div class="doc-type">Source Code</div>
+        <h3>GitHub Repository</h3>
+        <p>All source files, build scripts, and version history. PPTX generated with pptxgenjs + sharp. Practicals follow the workflowr reproducible research framework with set.seed(20260101).</p>
+        <div class="doc-tags">
+          <span class="doc-tag">pptxgenjs</span>
+          <span class="doc-tag">workflowr</span>
+          <span class="doc-tag">MIT</span>
+        </div>
+        <div class="doc-link-row">
+          View on GitHub <i class="fas fa-external-link-alt"></i>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── SETUP ─── -->
+<section class="setup-section" id="setup">
+  <div class="section-inner">
+    <p class="section-label">Getting Started</p>
+    <h2 class="section-title reveal">Deploy to GitHub Pages</h2>
+    <p class="section-desc reveal">Host this module as a live website in under 5 minutes.</p>
+
+    <div class="setup-grid">
+      <div class="steps-list">
+        <div class="step reveal">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Clone or open your repository</h4>
+            <p>Go to <a href="https://github.com/moeenriaz2/SISG26" target="_blank">github.com/moeenriaz2/SISG26</a> — or clone it locally with the command shown.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Add all HTML + PPTX files to root</h4>
+            <p>Place <code>index.html</code>, <code>cojo_theory.html</code>, <code>cojo_practical_main.html</code>, <code>cojo_practical_advanced.html</code>, <code>lecture_notes_GWAS_downstream.html</code>, and <code>GWAS_Downstream_v3.pptx</code> in the repo root.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Commit and push</h4>
+            <p>Commit all files and push to the <code>main</code> branch. GitHub will detect the HTML automatically.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Enable GitHub Pages</h4>
+            <p>Go to <strong>Settings → Pages → Source</strong>. Select branch <code>main</code>, folder <code>/ (root)</code>. Click Save. Your site will be live at <code>moeenriaz2.github.io/SISG26</code> within 60 seconds.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Done — share the link</h4>
+            <p>All internal links between files work automatically on GitHub Pages. Share <code>https://moeenriaz2.github.io/SISG26</code> with students.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-panel reveal">
+        <div class="code-panel-header">
+          <span class="dot cp-red"></span>
+          <span class="dot cp-yellow"></span>
+          <span class="dot cp-green"></span>
+          &nbsp; Terminal — deploy commands
+        </div>
+        <pre><span class="c"># 1. Clone your repo</span>
+<span class="k">git</span> clone https://github.com/moeenriaz2/SISG26
+<span class="k">cd</span> SISG26
+
+<span class="c"># 2. Copy all files into root</span>
+<span class="c">#    (drag-and-drop in GitHub.com UI works too)</span>
+cp ~/Downloads/index.html .
+cp ~/Downloads/cojo_theory.html .
+cp ~/Downloads/cojo_practical_main.html .
+cp ~/Downloads/cojo_practical_advanced.html .
+cp ~/Downloads/lecture_notes_GWAS_downstream.html .
+cp ~/Downloads/GWAS_Downstream_v3.pptx .
+
+<span class="c"># 3. Commit and push</span>
+<span class="k">git</span> add .
+<span class="k">git</span> commit -m <span class="s">"Add SISG26 QG3 module materials"</span>
+<span class="k">git</span> push origin main
+
+<span class="c"># 4. Enable Pages in GitHub Settings UI
+#    Settings → Pages → Source: main / root
+#    Site goes live at:</span>
+<span class="n">https://moeenriaz2.github.io/SISG26</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CREDITS ─── -->
+<section class="credits-section" id="credits">
+  <div class="section-inner">
+    <p class="section-label">Acknowledgements</p>
+    <h2 class="section-title reveal">Credits &amp; References</h2>
+
+    <div class="credits-grid reveal">
+      <div class="credit-group">
+        <h4>Teaching Team</h4>
+        <div class="credit-item">
+          <div class="credit-avatar teal"><i class="fas fa-chalkboard-teacher" style="color:var(--teal)"></i></div>
+          <div>
+            <div class="credit-name">Dr. Moeen Riaz</div>
+            <div class="credit-role">SISG26 Module QG3 — primary instructor. Slide adaptation, module design, COJO practicals.</div>
+          </div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-avatar sky"><i class="fas fa-user-graduate" style="color:var(--sky)"></i></div>
+          <div>
+            <div class="credit-name">Dr. Loic Yengo</div>
+            <div class="credit-role">University of Queensland. Original SISG course slides — all materials modified from his prior SISG course.</div>
+          </div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-avatar purple"><i class="fas fa-university" style="color:var(--purple)"></i></div>
+          <div>
+            <div class="credit-name">Prof. David Evans (UQ)</div>
+            <div class="credit-role">Mendelian Randomization lecture slides used for MR assumptions and IV framework (credited on slides).</div>
+          </div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-avatar amber"><i class="fas fa-users" style="color:var(--amber)"></i></div>
+          <div>
+            <div class="credit-name">Thornton T &amp; Wu M</div>
+            <div class="credit-role">2017 SISG Lecture 4 — Part 3 (pathway enrichment) content inspired by their materials.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="credit-group">
+        <h4>Key References</h4>
+        <div class="credit-item">
+          <div class="credit-avatar teal" style="font-size:.7rem;font-family:'DM Mono',monospace;color:var(--teal)">NG</div>
+          <div>
+            <div class="credit-name">Yang J et al. Nat Genet 2012</div>
+            <div class="credit-role">COJO: Conditional and joint multiple-SNP analysis of GWAS summary statistics</div>
+          </div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-avatar sky" style="font-size:.7rem;font-family:'DM Mono',monospace;color:var(--sky)">NG</div>
+          <div>
+            <div class="credit-name">Bulik-Sullivan B et al. Nat Genet 2015</div>
+            <div class="credit-role">LD Score Regression: separating confounding from polygenicity; heritability estimation</div>
+          </div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-avatar purple" style="font-size:.7rem;font-family:'DM Mono',monospace;color:var(--purple)">NG</div>
+          <div>
+            <div class="credit-name">Finucane HK et al. Nat Genet 2015/2018</div>
+            <div class="credit-role">Partitioned heritability by functional annotation; tissue prioritisation with S-LDSC</div>
+          </div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-avatar amber" style="font-size:.7rem;font-family:'DM Mono',monospace;color:var(--amber)">PG</div>
+          <div>
+            <div class="credit-name">Giambartolomei C et al. PLoS Genet 2014</div>
+            <div class="credit-role">coloc: Bayesian test for colocalization between GWAS and eQTL summary data</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">SISG<span>26</span> · Module QG3</div>
+    <div class="footer-links">
+      <a href="cojo_theory.html">COJO Theory</a>
+      <a href="cojo_practical_main.html">Main Practical</a>
+      <a href="cojo_practical_advanced.html">Advanced Practical</a>
+      <a href="lecture_notes_GWAS_downstream.html">Lecture Notes</a>
+      <a href="https://github.com/moeenriaz2/SISG26" target="_blank">GitHub</a>
+    </div>
+    <div class="footer-copy">
+      Dr. Moeen Riaz · SISG26 · Slides modified from Dr. Loic Yengo previous SISG course ·
+      <a href="https://creativecommons.org/licenses/by/4.0/" style="color:#1E3A52" target="_blank">CC BY 4.0</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

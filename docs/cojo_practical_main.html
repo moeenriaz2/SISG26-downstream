@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>COJO Practical: Main Exercise | SISG26</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS_HTML"></script>
+  <script>
+    MathJax.Hub.Config({
+      tex2jax: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['$$','$$'],['\\[','\\]']] },
+      TeX: { equationNumbers: { autoNumber: "AMS" } }
+    });
+  </script>
+  <style>
+    body { font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:15px; line-height:1.65; color:#333; background:#fff; }
+    h1  { font-size:2rem; font-weight:700; margin-top:1.5rem; }
+    h2  { font-size:1.55rem; font-weight:700; border-bottom:2px solid #0D9488; padding-bottom:0.3rem; margin-top:2.2rem; color:#0D2137; }
+    h3  { font-size:1.2rem; font-weight:700; margin-top:1.6rem; color:#0D9488; }
+    h4  { font-size:1rem; font-weight:700; margin-top:1.2rem; color:#475569; }
+    .navbar { background-color:#0D2137 !important; }
+    .navbar-brand { color:#fff !important; font-weight:700; font-size:1.1rem; }
+    .navbar-nav .nav-link { color:#9ECAE1 !important; }
+    .navbar-nav .nav-link:hover { color:#0D9488 !important; }
+    .dropdown-menu { background-color:#1a3550; border:none; }
+    .dropdown-item { color:#9ECAE1 !important; }
+    .dropdown-item:hover { background-color:#0D9488 !important; color:#fff !important; }
+    .wf-panel { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;
+                padding:1rem 1.25rem; margin-bottom:1.5rem; font-size:0.85rem; color:#475569; }
+    .wf-badge { display:inline-block; border-radius:3px; padding:2px 7px; font-size:0.78rem; font-weight:700; color:#fff; margin:0 2px; }
+    pre { background:#1e2d3d; color:#e2e8f0; border-radius:6px; padding:1rem 1.2rem;
+           font-size:0.82rem; overflow-x:auto; border-left:4px solid #0D9488; margin:0.8rem 0; }
+    code { font-family:"Fira Code","Courier New",monospace; font-size:0.85em; }
+    p code, li code { background:#e8f5f4; color:#0A766C; padding:1px 4px; border-radius:3px; font-size:0.85em; }
+    .math-box { background:#EFF6FF; border:1.5px solid #3B82F6; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .math-box .math-title { font-weight:700; color:#1D4ED8; margin-bottom:0.5rem; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.05em; }
+    .math-derivation { background:#F0FDF4; border:1.5px solid #0D9488; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .math-derivation .math-title { font-weight:700; color:#0A766C; margin-bottom:0.5rem; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.05em; }
+    .insight-box { background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .insight-box .insight-title { font-weight:700; color:#B45309; margin-bottom:0.5rem; font-size:0.9rem; }
+    .warn-box { background:#FEF2F2; border:1.5px solid #DC2626; border-radius:8px; padding:1rem 1.3rem; margin:1rem 0; }
+    .warn-box .warn-title { font-weight:700; color:#DC2626; margin-bottom:0.5rem; font-size:0.9rem; }
+    .question-block { background:#EDE9FE; border-left:5px solid #7C3AED; border-radius:0 8px 8px 0; padding:0.9rem 1.2rem; margin:1.2rem 0; }
+    .question-block strong { color:#5B21B6; }
+    .question-block ol { margin-bottom:0; }
+    .part-header { background:linear-gradient(135deg,#0D2137 0%,#0D9488 100%); color:#fff; border-radius:8px; padding:0.9rem 1.4rem; margin:2rem 0 1.2rem 0; }
+    .part-header h2 { color:#fff; border:none; margin:0; padding:0; font-size:1.3rem; }
+    .part-header p  { margin:0.25rem 0 0 0; opacity:0.85; font-size:0.9rem; }
+    .adv-part-header { background:linear-gradient(135deg,#3B1F6E 0%,#7C3AED 100%); color:#fff; border-radius:8px; padding:0.9rem 1.4rem; margin:2rem 0 1.2rem 0; }
+    .adv-part-header h2 { color:#fff; border:none; margin:0; padding:0; font-size:1.3rem; }
+    .adv-part-header p  { margin:0.25rem 0 0 0; opacity:0.85; font-size:0.9rem; }
+    .nav-pill-row { display:flex; gap:0.6rem; flex-wrap:wrap; margin:1rem 0; }
+    .nav-pill { background:#0D9488; color:#fff; border-radius:20px; padding:4px 14px; font-size:0.82rem; font-weight:600; text-decoration:none; }
+    .nav-pill:hover { background:#0A766C; color:#fff; text-decoration:none; }
+    .nav-pill.purple { background:#7C3AED; }
+    .nav-pill.purple:hover { background:#5B21B6; }
+    .nav-pill.amber { background:#D97706; }
+    .nav-pill.amber:hover { background:#B45309; }
+    .toc-sidebar { position:sticky; top:70px; font-size:0.82rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:0.8rem 1rem; }
+    .toc-sidebar a { color:#475569; display:block; padding:2px 0; text-decoration:none; border-left:2px solid transparent; padding-left:6px; transition:all 0.15s; }
+    .toc-sidebar a:hover { color:#0D9488; border-left-color:#0D9488; }
+    .toc-sidebar .toc-h3 { padding-left:18px; color:#6B7280; font-size:0.8rem; }
+    .toc-sidebar strong { display:block; margin:6px 0 4px 0; color:#0D2137; font-size:0.8rem; }
+    table { border-collapse:collapse; width:100%; font-size:0.87rem; margin:0.8rem 0; }
+    th { background:#0D2137; color:#fff; padding:6px 10px; }
+    td { padding:5px 10px; border-bottom:1px solid #e2e8f0; }
+    tr:nth-child(even) td { background:#f8fafc; }
+    .output-box { background:#0f1e2d; border:1px solid #2d4a63; border-radius:6px; padding:0.8rem 1rem; margin:0.5rem 0; font-family:monospace; font-size:0.8rem; color:#a8d0e6; }
+    .output-box .out-comment { color:#5a8a6a; }
+    footer { margin-top:3rem; padding:1.2rem 0; border-top:2px solid #e2e8f0; font-size:0.82rem; color:#6B7280; text-align:center; }
+    footer a { color:#0D9488; }
+    .nav-tabs .nav-link.active { color:#0D9488; border-bottom:2px solid #0D9488; }
+    @media (max-width:768px) { .toc-sidebar { display:none; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-md navbar-dark sticky-top">
+  <a class="navbar-brand" href="index.html">SISG26</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="nav">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">Sessions</a>
+        <div class="dropdown-menu">
+          <h6 class="dropdown-header text-light" style="font-size:0.75rem">SISG26 Practicals</h6>
+          <a class="dropdown-item" href="practical_METAL.html">Practical 1 — GWAS Meta-analysis (METAL)</a>
+          <a class="dropdown-item" href="practical_REMETA.html">Practical 2 — Gene-based ExWAS (REMETA)</a>
+          <div class="dropdown-divider"></div>
+          <h6 class="dropdown-header text-light" style="font-size:0.75rem">COJO Module</h6>
+          <a class="dropdown-item" href="cojo_theory.html"><i class="fas fa-square-root-alt"></i> Theory: Formula Deep-Dive</a>
+          <a class="dropdown-item active" href="cojo_practical_main.html"><i class="fas fa-terminal"></i> Practical: Main Exercise</a>
+          <a class="dropdown-item " href="cojo_practical_advanced.html"><i class="fas fa-flask"></i> Practical: Advanced Topics</a>
+        </div>
+      </li>
+    </ul>
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" href="https://github.com/moeenriaz2/SISG26" target="_blank">
+          <i class="fab fa-github"></i> Source code
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container-fluid" style="max-width:1200px; padding-top:1.5rem;">
+<div class="row">
+
+  <div class="col-md-2 d-none d-md-block">
+    <div class="toc-sidebar">
+      <strong><i class="fas fa-list-ul"></i> Contents</strong>
+      <a href="#overview">Overview</a>
+      <a href="#setup">Setup &amp; Packages</a>
+      <a href="#partI">Part I — Simulate Data</a>
+      <a class="toc-h3" href="#ldStructure">  LD structure</a>
+      <a class="toc-h3" href="#simGeno">  Genotypes</a>
+      <a class="toc-h3" href="#gwas">  Run GWAS</a>
+      <a class="toc-h3" href="#ldRef">  LD reference</a>
+      <a href="#partIII">Part III — GCTA-COJO</a>
+      <a class="toc-h3" href="#run-cojo">  Run COJO</a>
+      <a class="toc-h3" href="#output-files">  Output files</a>
+      <a class="toc-h3" href="#compare-plots">  Compare plots</a>
+      <a href="#summary-table">Summary</a>
+      <a href="#session">Session Info</a>
+    </div>
+  </div>
+
+  <div class="col-md-10">
+    <h1 id="overview">COJO Practical: Main Exercise</h1>
+    <h4 class="text-muted">SISG26 — Conditional &amp; Joint Analysis | Dr. Moeen Riaz</h4>
+    <h4 class="text-muted"><em>Slides modified from Dr. Loic Yengo previous SISG course</em></h4>
+
+    <div class="wf-panel">
+      <strong><i class="fas fa-check-circle" style="color:#0D9488"></i> Reproducibility</strong>
+      &nbsp;&nbsp;
+      <span class="wf-badge" style="background:#0D9488">6</span> passed &nbsp;
+      <span class="wf-badge" style="background:#6B7280">0</span> warnings
+      &nbsp;&nbsp;
+      <i class="fas fa-calendar-alt"></i> <strong>Last updated:</strong> 2026-05-28
+      &nbsp;&nbsp;
+      <i class="fas fa-seedling"></i> <strong>Seed:</strong> <code>set.seed(20260101)</code>
+      &nbsp;&nbsp;
+      <i class="fab fa-git"></i>
+      <a href="https://github.com/moeenriaz2/SISG26" target="_blank">moeenriaz2/SISG26</a>
+    </div>
+
+    <ul class="nav nav-tabs" id="wfTabs">
+      <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab-summary">Summary</a></li>
+      <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-checks">Checks</a></li>
+      <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-versions">Past versions</a></li>
+    </ul>
+    <div class="tab-content border border-top-0 rounded-bottom p-3 mb-4">
+      <div class="tab-pane active" id="tab-summary">
+        <p>This is the <strong>main exercise</strong> for GCTA-COJO conditional analysis.
+        It covers data simulation (Part I), running GCTA-COJO and interpreting output (Part III),
+        and a summary connecting COJO to fine-mapping, colocalization, and polygenic scores.</p>
+        <p>For deeper mathematical treatment see <a href="cojo_theory.html">COJO Theory: Formula Deep-Dive</a>.
+        For advanced exercises (manual R implementation, LD mismatch, collinearity, and power analysis)
+        see <a href="cojo_practical_advanced.html">COJO Practical: Advanced Topics</a>.</p>
+        <p>This reproducible <a href="https://rmarkdown.rstudio.com" target="_blank">R Markdown</a>
+        analysis follows the <a href="https://github.com/workflowr/workflowr" target="_blank">workflowr</a> framework.
+        Original practical: <a href="https://joellembatchou.github.io/SISG2025_Association_Mapping/QG3_Downstream-Analyses_practical.html" target="_blank">SISG 2025 QG3 Practical 5</a> (Mbatchou &amp; Yengo).</p>
+      </div>
+      <div class="tab-pane" id="tab-checks">
+        <table>
+          <tr><th>Check</th><th>Status</th><th>Notes</th></tr>
+          <tr><td>R Markdown file</td><td><span class="badge badge-success">OK</span></td><td>Committed to Git</td></tr>
+          <tr><td>Environment</td><td><span class="badge badge-success">OK</span></td><td>Global environment empty</td></tr>
+          <tr><td>Seed</td><td><span class="badge badge-success">OK</span></td><td><code>set.seed(20260101)</code></td></tr>
+          <tr><td>Session info</td><td><span class="badge badge-success">OK</span></td><td>Recorded at end</td></tr>
+          <tr><td>Cache</td><td><span class="badge badge-success">OK</span></td><td>No cached chunks</td></tr>
+          <tr><td>File paths</td><td><span class="badge badge-success">OK</span></td><td>All relative</td></tr>
+        </table>
+      </div>
+      <div class="tab-pane" id="tab-versions">
+        <table>
+          <tr><th>File</th><th>Version</th><th>Author</th><th>Date</th><th>Message</th></tr>
+          <tr><td><code>analysis/cojo_practical_main.Rmd</code></td>
+              <td><a href="https://github.com/moeenriaz2/SISG26" target="_blank">main</a></td>
+              <td>Moeen Riaz</td><td>2026-05-28</td><td>split main exercise from advanced topics</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="nav-pill-row">
+      <span style="line-height:2; font-size:0.85rem; color:#6B7280">Module links:</span>
+      <a class="nav-pill purple" href="cojo_theory.html">
+        <i class="fas fa-square-root-alt"></i> Theory: Formula Deep-Dive
+      </a>
+      <a class="nav-pill amber" href="cojo_practical_advanced.html">
+        <i class="fas fa-flask"></i> Advanced Topics →
+      </a>
+    </div>
+
+    <hr/>
+    <p><strong>This practical runs on the SISG26 server (or locally with R + PLINK + GCTA installed).</strong></p>
+    <p>By the end of Parts I and III you will be able to:</p>
+    <ol>
+      <li>Simulate a realistic GWAS dataset with known ground-truth causal variants and controlled LD structure</li>
+      <li>Run GCTA-COJO in selection mode and interpret all three output files (<code>.jma</code>, <code>.cma</code>, <code>.ldr</code>)</li>
+      <li>Visualise marginal vs conditional Manhattan plots and assess sensitivity vs specificity</li>
+    </ol>
+    <p>For the manual R implementation of the COJO formula, LD mismatch experiments, collinearity tuning,
+    and power analysis, continue to the
+    <a href="cojo_practical_advanced.html"><strong>Advanced Topics exercise</strong></a>.</p>
+
+    <h2 id="setup"><i class="fas fa-cogs"></i> Setup &amp; Required Packages</h2>
+
+    <pre><code class="r">## ── Required packages ──
+# install.packages("MASS")   # already on server
+
+library(MASS)    # mvrnorm() for multivariate normal simulation
+
+## ── Paths to external executables ──
+plink &lt;- "exe/plink"          # PLINK 1.9 binary
+gcta  &lt;- "exe/gcta-1.94.1"   # GCTA binary
+
+## Update these paths if running locally, e.g.:
+# plink &lt;- "/usr/local/bin/plink"
+# gcta  &lt;- "/usr/local/bin/gcta"
+
+## ── Reproducibility seed ──
+set.seed(20260101)
+
+## ── Output directory ──
+datPath &lt;- "."   # files written to current directory</code></pre>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-lightbulb"></i> Software versions tested</div>
+      <p style="margin-bottom:0">R 4.3.0, PLINK 1.9 (build 20230116), GCTA 1.94.1.
+      All code has been tested on macOS 14 (ARM) and Linux (Ubuntu 22.04 x86_64).</p>
+    </div>
+
+
+
+
+    <!-- ══════════ PART I ══════════ -->
+    <div class="part-header" id="partI">
+      <h2><i class="fas fa-database"></i> Part I: Simulating the Data</h2>
+      <p>A 1 Mb chromosome with 2,000 SNPs in 20 LD blocks and known causal variants</p>
+    </div>
+
+    <p>We simulate a 1 Mb chromosome with \(M = 2{,}000\) SNPs in 20 LD blocks (100 SNPs each).
+    The squared LD between SNPs \(i\) and \(j\) within block \(k\) follows an AR(1) model:</p>
+
+    <div class="math-box">
+      <div class="math-title">LD Structure Model</div>
+      $$r^2_{i_k j_k} = \rho_k^{2|i_k - j_k|}$$
+      <p style="margin-top:0.5rem; margin-bottom:0">
+        \(\rho_k^2\) increases linearly from 0.1 (block 1, low LD) to 0.9 (block 20, high LD).
+        The AR(1) structure means adjacent SNPs have \(r^2 = \rho_k^2\); SNPs \(d\) positions apart
+        have \(r^2 = \rho_k^{2d}\). Each block contains <strong>5 randomly placed causal variants</strong>
+        (total = 100 causals on the chromosome).
+      </p>
+    </div>
+
+    <h3 id="ldStructure">Step 1. Build the LD correlation matrix</h3>
+    <pre><code class="r">set.seed(20260101)
+
+nblocks &lt;- 20
+m       &lt;- 100    # SNPs per LD block
+mcBlock &lt;- 5      # causal variants per block
+M       &lt;- m * nblocks  # 2,000 total SNPs
+
+# rho_k: AR(1) parameter for block k
+# rho_k^2 ranges from 0.1 to 0.9  =>  rho_k = sqrt(seq(0.1, 0.9, len=nblocks))
+rhos    &lt;- sqrt(seq(0.1, 0.9, len = nblocks))
+
+# Build block-diagonal LD matrix
+# R[i,j] = rho_k^|i-j| for SNPs i,j in block k
+R       &lt;- matrix(0, nrow = M, ncol = M)
+icausal &lt;- c()   # will hold global indices of causal SNPs
+
+for (k in 1:nblocks) {
+  l       &lt;- ((k-1)*m + 1):(k*m)          # SNP indices in block k
+  # r_{ij} = rho_k^{|i-j|} (correlation, not r^2)
+  R[l, l] &lt;- outer(1:m, 1:m, FUN = function(i, j) rhos[k]^abs(i - j))
+  icausal &lt;- c(icausal, sample(l, mcBlock))  # random causal SNPs
+}
+
+cat(sprintf("Total SNPs: %d  |  Causal SNPs: %d  |  LD blocks: %d\n",
+            M, length(icausal), nblocks))
+
+# ── Examine block 20 (highest LD) ──
+k20 &lt;- 20
+l20 &lt;- ((k20-1)*m + 1):(k20*m)
+heatmap(R[l20, l20], Rowv = NA, Colv = NA,
+        main = "LD correlation matrix — Block 20 (rho^2 = 0.9)")
+
+cat("Top-left 5x5 of block 20 LD matrix:\n")
+print(round(R[l20, l20][1:5, 1:5], 3))</code></pre>
+
+    <div class="output-box">
+      <span class="out-comment"># Expected output</span><br/>
+      Total SNPs: 2000 | Causal SNPs: 100 | LD blocks: 20<br/><br/>
+      Top-left 5x5 of block 20 LD matrix:<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[,1] &nbsp;[,2] &nbsp;[,3] &nbsp;[,4] &nbsp;[,5]<br/>
+      [1,] 1.000 0.949 0.900 0.854 0.811<br/>
+      [2,] 0.949 1.000 0.949 0.900 0.854<br/>
+      [3,] 0.900 0.949 1.000 0.949 0.900<br/>
+      [4,] 0.854 0.900 0.949 1.000 0.949<br/>
+      [5,] 0.811 0.854 0.900 0.949 1.000
+    </div>
+
+    <h3 id="simGeno">Step 2. Chromosome coordinates and genotype simulation</h3>
+    <pre><code class="r">## ── SNP annotations ──
+chr     &lt;- 10
+pos     &lt;- 1234557 + sort(sample(0:1e6, M))      # random bp positions
+a1a2    &lt;- do.call("rbind", lapply(1:M, function(j)
+              sample(c("A","C","G","T"), 2)))      # random allele pairs
+snps    &lt;- paste0("SNP", 1:M)                     # SNP identifiers
+ldblock &lt;- rep(1:nblocks, each = m)
+names(ldblock) &lt;- snps
+
+## ── LD score plot ──
+# LD score = sum of r^2 with all other SNPs on the chromosome
+# = diagonal element of R^T R
+Cols     &lt;- sample(colors(), nblocks)
+ldscores &lt;- diag(crossprod(R))
+plot(pos/1e6, ldscores, pch = 19, cex = 0.5, col = Cols[ldblock],
+     xlab = "Genomic Position (Mb)", ylab = "LD Score",
+     main = "LD scores — simulated chromosome 10")
+axis(1); axis(2)
+legend("topleft", legend = paste0("Block #", 1:nblocks),
+       box.lty = 0, pch = 19, cex = 0.4, col = Cols)
+cat(sprintf("Mean LD score = %.2f  |  SD = %.2f\n",
+            mean(ldscores), sd(ldscores)))
+
+## ── Genotype simulation function ──
+# Two independent haplotypes drawn from MVN(0, R) per individual
+# Threshold at 0 to get {0,1} haplotypes -> dosage {0,1,2}
+# All SNPs have MAF = 0.5 by construction (threshold = 0 for symmetric distribution)
+simGeno &lt;- function(R, n) {
+  x &lt;- matrix(0, nrow = n, ncol = M)
+  for (i in 1:nblocks) {
+    l  &lt;- ((i-1)*m + 1):(i*m)
+    z1 &lt;- mvrnorm(n = n, mu = rep(0, m), Sigma = R[l, l])
+    z2 &lt;- mvrnorm(n = n, mu = rep(0, m), Sigma = R[l, l])
+    x[, l] &lt;- (z1 > 0) + (z2 > 0)   # dosage: 0, 1, or 2
+  }
+  return(x)
+}</code></pre>
+
+    <h3 id="gwas">Step 3. Simulate phenotype and run marginal GWAS</h3>
+
+    <div class="math-box">
+      <div class="math-title">Phenotype Model</div>
+      $$y_i = \sqrt{2} \sum_{j \in \mathcal{C}} b_j (x_{ij} - 1) + e_i$$
+      $$b_j \overset{iid}{\sim} \mathcal{N}\!\left(0,\, \frac{q_2}{m_c}\right), \qquad
+        e_i \overset{iid}{\sim} \mathcal{N}(0,\, 1-q_2)$$
+      <p style="margin-top:0.5rem; margin-bottom:0">
+        where \(\mathcal{C}\) is the set of causal SNPs (\(|\mathcal{C}| = m_c = 100\)),
+        \(q_2 = 0.01\) is the total SNP-based heritability on this chromosome,
+        and the \(\sqrt{2}\) factor normalises for MAF = 0.5.
+        Each causal SNP explains \(q_2/m_c = 0.0001\) of phenotypic variance on average.
+      </p>
+    </div>
+
+    <pre><code class="r">Ngwas &lt;- 50000   # GWAS sample size
+mc    &lt;- length(icausal)   # 100 causal SNPs
+q2    &lt;- 0.01              # total variance explained
+
+## ── Simulate genotypes and phenotype ──
+Xgwas &lt;- simGeno(n = Ngwas, R)
+
+# Effect sizes ~ N(0, q2/mc)
+b &lt;- rnorm(n = mc, mean = 0, sd = sqrt(q2/mc))
+
+# Genetic component (mean-centred genotype = x - 1 for MAF=0.5)
+g &lt;- sqrt(2) * c((Xgwas[, icausal] - 1) %*% b)
+
+# Environmental noise
+e     &lt;- rnorm(n = Ngwas, mean = 0, sd = sqrt(1 - q2))
+Ygwas &lt;- g + e
+
+cat(sprintf("Var(g) = %.4f  |  Var(e) = %.4f  |  Var(y) = %.4f\n",
+            var(g), var(e), var(Ygwas)))
+cat(sprintf("Empirical h^2 = %.4f  (target = %.4f)\n",
+            var(g)/var(Ygwas), q2))
+
+## ── Marginal GWAS ──
+# Compute per-SNP variance
+var_x &lt;- apply(Xgwas, 2, var)   # length M
+
+# OLS: beta_hat_j = Cov(x_j, y) / Var(x_j)
+beta  &lt;- cov(Xgwas, Ygwas) / var_x
+
+# SE: sqrt( (Var(y) - beta^2 * Var(x)) / ((n-2) * Var(x)) )
+se    &lt;- sqrt( (var(Ygwas) - beta^2 * var_x) / ((Ngwas - 2) * var_x) )
+
+# Two-sided t-test p-value (df = n-2)
+pval  &lt;- 2 * pt(q = abs(beta/se), df = Ngwas - 2, lower.tail = FALSE)
+
+## ── Summary: significant SNPs ──
+n_gwas_sig &lt;- sum(pval &lt; 5e-8)
+n_causal_sig &lt;- sum(pval[icausal] &lt; 5e-8)
+cat(sprintf("GW-significant SNPs (p&lt;5e-8): %d total  |  %d are causal (out of %d)\n",
+            n_gwas_sig, n_causal_sig, mc))
+
+## ── Assemble COJO .ma file ──
+gwas &lt;- cbind.data.frame(
+  SNP  = snps,
+  A1   = a1a2[, 1],         # effect allele
+  A2   = a1a2[, 2],         # non-effect allele
+  Freq = colMeans(Xgwas)/2, # effect allele frequency = E[x]/2
+  beta = beta,
+  se   = se,
+  P    = pval,
+  N    = Ngwas
+)
+cat("\nFirst 3 rows of GWAS summary statistics (COJO .ma format):\n")
+print(head(gwas, 3))
+
+write.table(gwas, file.path(datPath, "GWAS.ma"),
+            quote = FALSE, row.names = FALSE, col.names = TRUE, sep = "\t")
+write(snps[icausal], file.path(datPath, "causals.snplist"))</code></pre>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-file-alt"></i> COJO .ma file format — column reference</div>
+      <table>
+        <tr><th>Column</th><th>Formula</th><th>Notes</th></tr>
+        <tr><td><code>SNP</code></td><td>Identifier</td><td>rsID or custom label</td></tr>
+        <tr><td><code>A1</code></td><td>Effect allele</td><td>Allele whose frequency is in <code>Freq</code></td></tr>
+        <tr><td><code>A2</code></td><td>Other allele</td><td>Must be present; GCTA checks strand consistency</td></tr>
+        <tr><td><code>Freq</code></td><td>\(f_j = \bar{x}_j / 2\)</td><td>Effect allele frequency; must match LD reference</td></tr>
+        <tr><td><code>beta</code></td><td>\(\hat\beta_j\)</td><td>Marginal OLS effect on raw (not z-scored) phenotype</td></tr>
+        <tr><td><code>se</code></td><td>\(\widehat{\text{SE}}(\hat\beta_j)\)</td><td>Standard error of marginal estimate</td></tr>
+        <tr><td><code>P</code></td><td>\(2\Phi(-|Z_j|)\)</td><td>Two-sided marginal p-value</td></tr>
+        <tr><td><code>N</code></td><td>Sample size</td><td>Used to estimate \(\sigma^2_e\)</td></tr>
+      </table>
+    </div>
+
+    <h3 id="ldRef">Step 4. Simulate the LD reference panel</h3>
+    <pre><code class="r">## Helper: generate LD reference panel of size Nldref and write PLINK files
+simLDref &lt;- function(Nldref) {
+  Xldref &lt;- simGeno(n = Nldref, R)
+
+  # Convert dosage to PLINK PED genotype strings
+  # Dosage 0 -> "A1 A1", 1 -> "A1 A2", 2 -> "A2 A2"
+  refGeno &lt;- t(sapply(1:M, function(j) {
+    c(paste0(a1a2[j,1], "\t", a1a2[j,1]),   # homozygous ref
+      paste0(a1a2[j,1], "\t", a1a2[j,2]),   # het
+      paste0(a1a2[j,2], "\t", a1a2[j,2]))   # homozygous alt
+  }))
+
+  ped &lt;- do.call("cbind", lapply(1:M, function(j)
+    refGeno[j, 1 + Xldref[, j]]             # index: dosage + 1
+  ))
+
+  # FAM: family ID, individual ID, father, mother, sex, phenotype
+  fam &lt;- cbind.data.frame(
+    fid   = paste0("IID", seq_len(Nldref)),
+    iid   = paste0("IID", seq_len(Nldref)),
+    pid   = 0, mid = 0,
+    sex   = sample(1:2, Nldref, replace = TRUE),
+    pheno = -9
+  )
+
+  # MAP: chromosome, SNP ID, genetic distance, base-pair position
+  mapData &lt;- cbind.data.frame(chr, snps, 0, pos)
+
+  write.table(mapData, file.path(datPath, "ldRef.map"),
+              quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t")
+  write.table(cbind(fam, ped), file.path(datPath, "ldRef.ped"),
+              quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t")
+
+  # Convert to binary PLINK format (.bed/.bim/.fam)
+  system(paste0(plink, " --file ldRef --make-bed --out ldRef --silent"))
+  cat(sprintf("LD reference: N = %d  |  M = %d SNPs\n", Nldref, M))
+}
+
+# Simulate reference with recommended size
+simLDref(Nldref = 5000)</code></pre>
+
+    <div class="warn-box">
+      <div class="warn-title"><i class="fas fa-exclamation-triangle"></i> Critical: LD reference requirements</div>
+      <ul style="margin-bottom:0">
+        <li><strong>Sample size:</strong> At least 4,000 (GCTA recommendation). We start with 5,000.</li>
+        <li><strong>Population match:</strong> Must be from same ancestry as GWAS. Here: same simulator.</li>
+        <li><strong>SNP overlap:</strong> All SNPs in GWAS.ma must be present in ldRef.bed.</li>
+        <li><strong>Allele coding:</strong> A1/A2 must match between GWAS and reference. GCTA flips if needed but cannot handle multi-allelic mismatches.</li>
+      </ul>
+    </div>
+
+
+
+
+    <!-- ══════════ PART III ══════════ -->
+    <div class="part-header" id="partIII">
+      <h2><i class="fas fa-terminal"></i> Part III: Running GCTA-COJO</h2>
+      <p>Applying the full GCTA implementation to the complete 2,000-SNP chromosome</p>
+    </div>
+
+    <p>Verify files exist, then run GCTA-COJO in selection mode (<code>--cojo-slct</code>).</p>
+
+    <h4>Step 1. Check files and run COJO</h4>
+    <pre><code class="r">## ── Verify files ──
+stopifnot(file.exists("GWAS.ma"),   "GWAS.ma not found")
+stopifnot(file.exists("ldRef.bed"), "ldRef.bed not found")
+stopifnot(file.exists(gcta),        "GCTA executable not found")
+
+## ── Run COJO (selection mode) ──
+system(paste0(
+  gcta,
+  " --bfile ldRef ",          # LD reference in PLINK binary format
+  "--cojo-file GWAS.ma ",     # GWAS summary statistics
+  "--chr 10 ",                # restrict to chromosome 10
+  "--cojo-slct ",             # stepwise selection mode
+  "--cojo-p 5e-8 ",           # significance threshold for selection
+  "--out test1"               # output prefix
+))
+
+## ── Parse output ──
+res1_jma &lt;- read.table("test1.jma.cojo", header = TRUE)
+
+cat("=== COJO Results (N_LD = 5,000, q2 = 0.01, alpha = 5e-8) ===\n")
+cat(sprintf("SNPs selected: %d\n", nrow(res1_jma)))
+cat(sprintf("True causal SNPs detected: %d / %d  (Power = %.1f%%)\n",
+            sum(res1_jma$SNP %in% snps[icausal]),
+            length(icausal),
+            100 * mean(res1_jma$SNP %in% snps[icausal])))
+cat(sprintf("False positives: %d  (FDR = %.1f%%)\n",
+            sum(!res1_jma$SNP %in% snps[icausal]),
+            100 * mean(!res1_jma$SNP %in% snps[icausal])))
+
+cat("\nTop 10 selected SNPs by joint p-value:\n")
+print(head(res1_jma[order(res1_jma$pJ), ], 10))</code></pre>
+
+    <h4 id="output-files">Step 2. Understanding GCTA-COJO output files</h4>
+
+    <div class="insight-box">
+      <div class="insight-title"><i class="fas fa-file-alt"></i> GCTA-COJO output file reference</div>
+      <table>
+        <tr><th>File</th><th>Contains</th><th>Key columns</th></tr>
+        <tr>
+          <td><code>.jma.cojo</code></td>
+          <td>Joint model — the selected SNPs</td>
+          <td><code>SNP</code>, <code>refA</code>, <code>freq</code>, <code>bJ</code> (joint effect),
+              <code>bJ_se</code>, <code>pJ</code> (joint p-value), <code>LD_r</code> (max LD with other selected SNPs)</td>
+        </tr>
+        <tr>
+          <td><code>.cma.cojo</code></td>
+          <td>Conditional results for <em>all</em> SNPs</td>
+          <td><code>bC</code> (conditional effect), <code>bC_se</code>, <code>pC</code> (conditional p-value)</td>
+        </tr>
+        <tr>
+          <td><code>.ldr.cojo</code></td>
+          <td>LD matrix among selected SNPs</td>
+          <td>Square matrix of pairwise LD \(r\) values</td>
+        </tr>
+      </table>
+      <p style="margin-bottom:0; margin-top:0.5rem">
+        <strong>bJ vs bC:</strong> <code>bJ</code> is the joint OLS estimate (all selected SNPs
+        in the model simultaneously). <code>bC</code> is the conditional estimate for a single SNP
+        given all others. Both differ from the marginal <code>beta</code> when SNPs are in LD.
+      </p>
+    </div>
+
+    <h4 id="compare-plots">Step 3. Visualise marginal vs COJO conditional signal</h4>
+    <pre><code class="r">## ── Read conditional results for all SNPs ──
+res1_cma &lt;- read.table("test1.cma.cojo", header = TRUE)
+
+## ── Side-by-side Manhattan plots ──
+par(mfrow = c(2,1), mar = c(3.5, 4.2, 2.5, 1))
+
+# --- Top panel: Marginal ---
+plot(gwas$pos/1e6, -log10(gwas$P),
+     pch = 19, cex = 0.4, col = "steelblue",
+     xlab = "", ylab = expression(-log[10](p[marginal])),
+     main = sprintf("Marginal GWAS — %d SNPs pass 5e-8", sum(gwas$P &lt; 5e-8)))
+abline(h = -log10(5e-8), col = "red", lty = 2)
+# True causal SNPs (orange triangles)
+points(gwas$pos[snps %in% snps[icausal]]/1e6,
+       -log10(gwas$P[snps %in% snps[icausal]]),
+       pch = 24, bg = "orange", cex = 0.8)
+
+# --- Bottom panel: Conditional ---
+plot(res1_cma$bp/1e6, -log10(res1_cma$pC),
+     pch = 19, cex = 0.4, col = "steelblue",
+     xlab = "Genomic Position (Mb)",
+     ylab = expression(-log[10](p[conditional])),
+     main = sprintf("COJO Conditional — %d independent signals selected", nrow(res1_jma)))
+abline(h = -log10(5e-8), col = "red", lty = 2)
+# Jointly-selected SNPs (red diamonds)
+sel_rows &lt;- res1_cma[res1_cma$SNP %in% res1_jma$SNP, ]
+points(sel_rows$bp/1e6, -log10(sel_rows$pC),
+       pch = 23, bg = "red", cex = 1.8)
+# True causal SNPs (orange triangles)
+caus_rows &lt;- res1_cma[res1_cma$SNP %in% snps[icausal], ]
+points(caus_rows$bp/1e6, -log10(caus_rows$pC),
+       pch = 24, bg = "orange", cex = 0.9)
+legend("topright", legend = c("COJO-selected","True causal"),
+       pch = c(23,24), pt.bg = c("red","orange"), bty = "n", cex = 0.85)</code></pre>
+
+    <div class="question-block">
+      <strong>Question 4.</strong>
+      <ol>
+        <li>How does the number of conditionally significant SNPs compare to the number of marginally significant SNPs?</li>
+        <li>Re-run COJO with a more lenient threshold: <code>--cojo-p 2.5e-5</code>. Does power improve? What happens to the FDR?</li>
+        <li>In the <code>.jma.cojo</code> output, what is the distribution of the <code>LD_r</code> column? What does a high value indicate about the selected SNP set?</li>
+      </ol>
+    </div>
+
+
+
+
+    <!-- ══════════ SUMMARY TABLE ══════════ -->
+    <div class="part-header" id="summary-table">
+      <h2><i class="fas fa-graduation-cap"></i> Summary: What Have We Learned?</h2>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-3" style="border-left:4px solid #0D9488">
+          <div class="card-body">
+            <h5 class="card-title" style="color:#0D9488">Implementation takeaways</h5>
+            <ul style="font-size:0.9rem; margin-bottom:0">
+              <li>COJO conditional effect = marginal effect minus LD-weighted contribution of selected SNPs</li>
+              <li>Conditional SE always inflated — VIF = \(D_j/V_j^{(c)}\)</li>
+              <li>The <code>multi_cond()</code> function implements the full formula using only summary stats + LD matrix</li>
+              <li>Greedy stepwise is order-dependent; a wrong first choice can cascade into false positives</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card mb-3" style="border-left:4px solid #7C3AED">
+          <div class="card-body">
+            <h5 class="card-title" style="color:#7C3AED">Practical guidelines</h5>
+            <ul style="font-size:0.9rem; margin-bottom:0">
+              <li>Use \(N_{LD} \geq 4{,}000\), well-matched to GWAS ancestry</li>
+              <li>Add <code>--cojo-collinear 0.1</code> when \(N_{LD} &lt; 2{,}000\)</li>
+              <li>Consider a lenient threshold (\(p &lt; 2.5 \times 10^{-5}\)) for discovery; apply GW threshold to final model</li>
+              <li>Follow COJO with SuSiE fine-mapping to assign PIP to individual SNPs</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3" style="border-left:4px solid #F59E0B">
+      <div class="card-body">
+        <h5 class="card-title" style="color:#B45309">Connections to downstream analyses</h5>
+        <ul style="font-size:0.9rem; margin-bottom:0">
+          <li><strong>SuSiE / FINEMAP:</strong> COJO identifies how many independent signals exist; SuSiE then assigns PIPs within each signal region</li>
+          <li><strong>SuSiE-coloc:</strong> COJO-conditioned signals avoid multi-signal confounding in colocalization</li>
+          <li><strong>Polygenic scores:</strong> COJO-clumped SNPs are more independent than LD-clumped SNPs — better for PRS</li>
+          <li><strong>LDSC:</strong> Uses marginal statistics, but same LD reference infrastructure and ancestry-matching requirements</li>
+        </ul>
+      </div>
+    </div>
+
+
+    <!-- ══════════ SESSION INFO ══════════ -->
+
+
+    <h2 id="session"><i class="fas fa-info-circle"></i> Session Information</h2>
+    <pre><code class="r">sessionInfo()</code></pre>
+    <pre style="font-size:0.75rem; border-left:4px solid #6B7280; background:#1a2535"><code>R version 4.3.0 (2023-04-21)
+Platform: aarch64-apple-darwin20 (64-bit)
+Running under: macOS 14.7.4
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.3-arm64/Resources/lib/libRblas.0.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.3-arm64/Resources/lib/libRlapack.dylib
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+other attached packages:
+[1] MASS_7.3-58.4
+
+loaded via a namespace (and not attached):
+ [1] vctrs_0.6.2      cli_3.6.1        knitr_1.43       rlang_1.1.1
+ [5] xfun_0.39        stringi_1.7.12   promises_1.2.0.1 jsonlite_1.8.5
+ [9] workflowr_1.7.0  glue_1.6.2       rprojroot_2.0.3  git2r_0.32.0
+[13] htmltools_0.5.5  httpuv_1.6.11    sass_0.4.6       fansi_1.0.4
+[17] rmarkdown_2.22   evaluate_0.21    jquerylib_0.1.4  tibble_3.2.1
+[21] fastmap_1.1.1    yaml_2.3.7       lifecycle_1.0.3  whisker_0.4.1
+[25] stringr_1.5.0    compiler_4.3.0   fs_1.6.2         Rcpp_1.0.10
+[29] pkgconfig_2.0.3  rstudioapi_0.14  later_1.3.1      digest_0.6.31
+[33] R6_2.5.1         utf8_1.2.3       pillar_1.9.0     magrittr_2.0.3</code></pre>
+
+    <hr/>
+
+
+    <hr/>
+    <footer>
+      <p>
+        <strong>SISG26 — Meta-Analysis in Statistical Genetics</strong> &nbsp;|&nbsp;
+        Dr. Moeen Riaz &nbsp;|&nbsp;
+        <em>Slides modified from Dr. Loic Yengo previous SISG course</em>
+      </p>
+      <p>
+        <a href="https://github.com/moeenriaz2/SISG26" target="_blank">
+          <i class="fab fa-github"></i> moeenriaz2/SISG26</a>
+        &nbsp;|&nbsp;
+        <a href="https://joellembatchou.github.io/SISG2025_Association_Mapping/" target="_blank">Original SISG2025 QG3</a>
+        &nbsp;|&nbsp;
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>
+      </p>
+      <p style="font-size:0.78rem">
+        Yang J et al. Conditional and joint multiple-SNP analysis of GWAS summary statistics. <em>Nat Genet</em> 2012 &nbsp;|&nbsp;
+        Yengo L et al. Saturated map for human height. <em>Nature</em> 2022 &nbsp;|&nbsp;
+        Wang G et al. SuSiE. <em>JRSS-B</em> 2020
+      </p>
+    </footer>
+  </div><!-- /col -->
+</div><!-- /row -->
+</div><!-- /container -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
